@@ -1,0 +1,120 @@
+@use '../preprocess' as tokens;
+
+// outlined：左右內距（Vuetify 預設 16px，有圖示的一側寫死 12px）統一用 token，錯誤訊息、hint 縮排同值，文字左緣對齊
+.v-field--variant-outlined {
+  --v-field-padding-start: var(--component-Common-details-padding-inline);
+  --v-field-padding-end: var(--component-Common-details-padding-inline);
+
+  &.v-field--prepended {
+    padding-inline-start: var(--component-Common-details-padding-inline);
+  }
+
+  &.v-field--appended {
+    padding-inline-end: var(--component-Common-details-padding-inline);
+  }
+}
+
+// 框線透明度（未 hover、未 focus 時）改讀 token
+// 放進 vuetify-components layer、特異度只比 Vuetify 的 .v-field__outline 高一級：hover、focus、error 的規則（特異度更高）照樣生效
+// 不放 layer 的話會蓋過整個 Vuetify layer，hover、focus 的框線就不會變深
+@layer vuetify-components {
+  .v-field .v-field__outline {
+    --v-field-border-opacity: var(--component-VTextField-outline-opacity);
+  }
+}
+
+// outlined focus 框線加粗
+.v-text-field .v-field--variant-outlined.v-field--focused .v-field__outline {
+  --v-field-border-width: 3px;
+}
+
+// underlined 文字下方補 8px，避免貼著底線（Vuetify 預設下方內距為 0）
+.v-field--variant-underlined {
+  --v-field-padding-bottom: 8px;
+}
+
+// ── 錯誤訊息、hint ──
+
+// 字級一致：label regular 改 0.875rem
+// TODO: 建議 tokens 補 14px（0.875rem）字級；補上後改用新 token，移除這裡的 font-size 覆寫
+.v-text-field .v-messages__message,
+.field-hint {
+  @include tokens.typography('label', 'regular');
+  font-size: 0.875rem;
+}
+
+// 訊息區上下間距（Vuetify 預設上 6px、下 0）
+.v-text-field .v-input__details {
+  padding-block: var(--component-Common-details-padding-top) var(--component-Common-details-padding-bottom);
+}
+
+.v-input--indent-details .v-input__details {
+  padding-inline: var(--component-Common-details-padding-inline);
+}
+
+// 錯誤訊息不做位移動畫
+.v-messages__message.slide-y-transition-move {
+  transition: none;
+}
+
+// textarea 字數計數
+// .v-text-field .v-counter {
+//   @include tokens.typography('body2', 'regular');
+// }
+
+// ── BaseInput、BaseSelect 共用排版（field-*） ──
+
+// 標籤列：標籤 + 說明圖示
+.field-label-row {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+// 隱藏標籤：sr-only 不佔空間，外層也不佔格線的一列，避免上方多出一段列間距
+.field-label-row--hidden {
+  display: contents;
+}
+
+// 行內標籤、單位：對齊輸入文字。--field-text-top 由元件依 variant、density 設定（fieldTextTop）；24px 為輸入文字行高
+.field-label-row--inline,
+.field-unit {
+  padding-block-start: calc(var(--field-text-top, 8px) + (24px - 1lh) / 2);
+}
+
+// 欄位 + 單位 + hint。不設 gap，沒有單位時欄位才能撐滿
+.field-control {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  width: 100%;
+}
+
+.field-unit {
+  margin-inline-start: 4px;
+  color: var(--color-subtitle);
+  white-space: nowrap;
+}
+
+.field-hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-block-end: var(--component-Common-details-padding-bottom);
+  color: var(--color-text-secondary);
+  opacity: 0.7;
+}
+
+// hint 縮排、間距比照錯誤訊息：outlined 縮排同輸入框內距；沒有錯誤訊息時補上訊息區的上方間距
+.field-control:has(.v-input--indent-details) .field-hint {
+  padding-inline: var(--component-Common-details-padding-inline);
+}
+
+// 錯誤訊息後面接 hint：訊息區不留下方間距，兩行文字的行高留白（各 3.5px）合起來約 7px，與欄位上下的視覺間距接近
+.field-control:has(.field-hint) .v-input__details {
+  padding-block-end: 0;
+}
+
+.field-control:not(:has(.v-input__details)) .field-hint {
+  padding-block-start: var(--component-Common-details-padding-top);
+}

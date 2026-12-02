@@ -1,0 +1,13 @@
+@use 'base';
+@use 'scrollbar';
+@use 'vuetify/button';
+@use 'vuetify/field';
+@use 'preprocess' as tokens;
+
+@each $size in tokens.$font-sizes {
+  @each $weight in tokens.$font-weights {
+    .#{$size}-#{$weight} {
+      @include tokens.typography($size, $weight);
+    }
+  }
+}

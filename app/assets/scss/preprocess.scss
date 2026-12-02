@@ -1,0 +1,46 @@
+@use 'sass:list';
+@use 'sass:map';
+
+$font-sizes: 'display1', 'display2', 'head1', 'head2', 'subtitle1', 'subtitle2', 'body1', 'body2', 'label';
+$font-weights: 'bold', 'medium', 'regular';
+$breakpoints: (
+  'xs-mobile': '(max-width: 375px)',
+  'tablet': '(min-width: 768px)',
+  'laptop': '(min-width: 1280px)',
+  'desktop': '(min-width: 1440px)',
+  'xl-desktop': '(min-width: 1920px)',
+);
+
+@mixin typography($size, $weight: 'regular') {
+  @if not list.index($font-sizes, $size) or not list.index($font-weights, $weight) {
+    @error 'Unknown typography token: #{$size}-#{$weight}';
+  }
+
+  $line-height: 'default';
+  @if $size == 'display1' or $size == 'display2' {
+    $line-height: 'display';
+  }
+
+  font-family: var(--typography-font-family-sans);
+  font-size: var(--typography-font-size-#{$size});
+  font-weight: var(--typography-font-weight-#{$weight});
+  line-height: var(--typography-line-height-#{$line-height});
+  letter-spacing: 0.02em;
+}
+
+@mixin breakpoint($name) {
+  $query: map.get($breakpoints, $name);
+  @if not $query {
+    @error 'Unknown breakpoint: #{$name}';
+  }
+
+  @media screen and #{$query} {
+    @content;
+  }
+}
+
+@mixin hover {
+  @media (hover: hover) {
+    @content;
+  }
+}

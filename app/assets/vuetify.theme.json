@@ -1,0 +1,414 @@
+{
+  "$generated": "此檔由 tokens.json 自動產生，請勿手改;要改值請改 tokens.json(元件庫案則改 Figma 後重讀)再重新產生",
+  "$version": "0.1.0",
+  "defaultTheme": "light",
+  "themes": {
+    "light": {
+      "dark": false,
+      "colors": {
+        "background": "#ffffff",
+        "on-background": "#000000",
+        "background-secondary": "#f8f8fb",
+        "on-background-secondary": "#315fa5",
+        "background-tertiary": "#bbbdc7",
+        "on-background-tertiary": "#234881",
+        "surface": "#ffffff",
+        "on-surface": "#000000",
+        "primary": "#234881",
+        "on-primary": "#ffffff",
+        "secondary": "#315fa5",
+        "on-secondary": "#ffffff",
+        "success": "#047346",
+        "on-success": "#ffffff",
+        "info": "#066ae4",
+        "on-info": "#ffffff",
+        "warning": "#fbd000",
+        "on-warning": "#3c2204",
+        "error": "#98171e",
+        "on-error": "#ffffff",
+        "surface-variant": "#f8f8fb",
+        "on-surface-variant": "#28282c",
+        "primary-emphasis": "#19345c",
+        "primary-soft": "#4577c3",
+        "primary-container": "#ecfaff",
+        "error-container": "#98171e",
+        "success-container": "#047346",
+        "info-container": "#066ae4",
+        "warning-container": "#fbd000",
+        "on-error-container": "#ffffff",
+        "on-success-container": "#ffffff",
+        "on-info-container": "#ffffff",
+        "on-warning-container": "#3c2204",
+        "disabled": "#e6e6e9",
+        "stroke-light": "#9ea1af",
+        "stroke-default": "#828596",
+        "text-primary": "#020202",
+        "text-primary-inverted": "#f8f8fb",
+        "text-secondary": "#383a45",
+        "text-secondary-inverted": "#676b7c",
+        "text-placeholder": "#676b7c"
+      }
+    },
+    "dark_mode": {
+      "dark": true,
+      "colors": {
+        "background": "#020202",
+        "on-background": "#ffffff",
+        "background-secondary": "#0e0f13",
+        "background-tertiary": "#22242b",
+        "on-background-tertiary": "#4577c3",
+        "surface": "#0e0f13",
+        "on-surface": "#ffffff",
+        "primary": "#315fa5",
+        "surface-variant": "#0e0f13",
+        "on-surface-variant": "#f8f8fb",
+        "primary-emphasis": "#4577c3",
+        "primary-soft": "#234881",
+        "primary-container": "#050e1b",
+        "disabled": "#28282c",
+        "stroke-light": "#22242b",
+        "stroke-default": "#4f5161",
+        "text-primary": "#f8f8f8",
+        "text-primary-inverted": "#070708",
+        "text-secondary": "#a6a6b1",
+        "text-secondary-inverted": "#5e5e66",
+        "text-placeholder": "#71717b",
+        "on-background-secondary": "#315fa5",
+        "on-primary": "#ffffff",
+        "secondary": "#315fa5",
+        "on-secondary": "#ffffff",
+        "success": "#047346",
+        "on-success": "#ffffff",
+        "info": "#066ae4",
+        "on-info": "#ffffff",
+        "warning": "#fbd000",
+        "on-warning": "#3c2204",
+        "error": "#98171e",
+        "on-error": "#ffffff",
+        "error-container": "#98171e",
+        "success-container": "#047346",
+        "info-container": "#066ae4",
+        "warning-container": "#fbd000",
+        "on-error-container": "#ffffff",
+        "on-success-container": "#ffffff",
+        "on-info-container": "#ffffff",
+        "on-warning-container": "#3c2204"
+      }
+    }
+  },
+  "$mapping": [
+    {
+      "token": "color.background",
+      "vuetify_key": "background",
+      "type": "built-in",
+      "light": "#ffffff",
+      "dark": "#020202",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.on-background",
+      "vuetify_key": "on-background",
+      "type": "built-in",
+      "light": "#000000",
+      "dark": "#ffffff",
+      "alias_of": "palette-black"
+    },
+    {
+      "token": "color.background-secondary",
+      "vuetify_key": "background-secondary",
+      "type": "custom",
+      "light": "#f8f8fb",
+      "dark": "#0e0f13",
+      "alias_of": "palette-themed-gray-50"
+    },
+    {
+      "token": "color.on-background-secondary",
+      "vuetify_key": "on-background-secondary",
+      "type": "custom",
+      "light": "#315fa5",
+      "alias_of": "palette-brand-600"
+    },
+    {
+      "token": "color.background-tertiary",
+      "vuetify_key": "background-tertiary",
+      "type": "custom",
+      "light": "#bbbdc7",
+      "dark": "#22242b",
+      "alias_of": "palette-themed-gray-200"
+    },
+    {
+      "token": "color.on-background-tertiary",
+      "vuetify_key": "on-background-tertiary",
+      "type": "custom",
+      "light": "#234881",
+      "dark": "#4577c3",
+      "alias_of": "palette-brand-700"
+    },
+    {
+      "token": "color.surface",
+      "vuetify_key": "surface",
+      "type": "built-in",
+      "light": "#ffffff",
+      "dark": "#0e0f13",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.on-surface",
+      "vuetify_key": "on-surface",
+      "type": "built-in",
+      "light": "#000000",
+      "dark": "#ffffff",
+      "alias_of": "palette-black"
+    },
+    {
+      "token": "color.primary",
+      "vuetify_key": "primary",
+      "type": "built-in",
+      "light": "#234881",
+      "dark": "#315fa5",
+      "alias_of": "palette-brand-700"
+    },
+    {
+      "token": "color.on-primary",
+      "vuetify_key": "on-primary",
+      "type": "built-in",
+      "light": "#ffffff",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.secondary",
+      "vuetify_key": "secondary",
+      "type": "built-in",
+      "light": "#315fa5",
+      "alias_of": "palette-brand-600"
+    },
+    {
+      "token": "color.on-secondary",
+      "vuetify_key": "on-secondary",
+      "type": "built-in",
+      "light": "#ffffff",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.success",
+      "vuetify_key": "success",
+      "type": "built-in",
+      "light": "#047346",
+      "alias_of": "palette-green-600"
+    },
+    {
+      "token": "color.on-success",
+      "vuetify_key": "on-success",
+      "type": "built-in",
+      "light": "#ffffff",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.info",
+      "vuetify_key": "info",
+      "type": "built-in",
+      "light": "#066ae4",
+      "alias_of": "palette-blue-600"
+    },
+    {
+      "token": "color.on-info",
+      "vuetify_key": "on-info",
+      "type": "built-in",
+      "light": "#ffffff",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.warning",
+      "vuetify_key": "warning",
+      "type": "built-in",
+      "light": "#fbd000",
+      "alias_of": "palette-yellow-300"
+    },
+    {
+      "token": "color.on-warning",
+      "vuetify_key": "on-warning",
+      "type": "built-in",
+      "light": "#3c2204",
+      "alias_of": "palette-yellow-800"
+    },
+    {
+      "token": "color.error",
+      "vuetify_key": "error",
+      "type": "built-in",
+      "light": "#98171e",
+      "alias_of": "palette-red-600"
+    },
+    {
+      "token": "color.on-error",
+      "vuetify_key": "on-error",
+      "type": "built-in",
+      "light": "#ffffff",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.surface-variant",
+      "vuetify_key": "surface-variant",
+      "type": "built-in",
+      "light": "#f8f8fb",
+      "dark": "#0e0f13",
+      "alias_of": "palette-themed-gray-50"
+    },
+    {
+      "token": "color.on-surface-variant",
+      "vuetify_key": "on-surface-variant",
+      "type": "built-in",
+      "light": "#28282c",
+      "dark": "#f8f8fb",
+      "alias_of": "palette-neutral-gray-800"
+    },
+    {
+      "token": "color.primary-emphasis",
+      "vuetify_key": "primary-emphasis",
+      "type": "custom",
+      "light": "#19345c",
+      "dark": "#4577c3",
+      "alias_of": "palette-brand-800"
+    },
+    {
+      "token": "color.primary-soft",
+      "vuetify_key": "primary-soft",
+      "type": "custom",
+      "light": "#4577c3",
+      "dark": "#234881",
+      "alias_of": "palette-brand-500"
+    },
+    {
+      "token": "color.primary-container",
+      "vuetify_key": "primary-container",
+      "type": "custom",
+      "light": "#ecfaff",
+      "dark": "#050e1b",
+      "alias_of": "palette-brand-50"
+    },
+    {
+      "token": "color.error-container",
+      "vuetify_key": "error-container",
+      "type": "custom",
+      "light": "#98171e",
+      "alias_of": "palette-red-600"
+    },
+    {
+      "token": "color.success-container",
+      "vuetify_key": "success-container",
+      "type": "custom",
+      "light": "#047346",
+      "alias_of": "palette-green-600"
+    },
+    {
+      "token": "color.info-container",
+      "vuetify_key": "info-container",
+      "type": "custom",
+      "light": "#066ae4",
+      "alias_of": "palette-blue-600"
+    },
+    {
+      "token": "color.warning-container",
+      "vuetify_key": "warning-container",
+      "type": "custom",
+      "light": "#fbd000",
+      "alias_of": "palette-yellow-300"
+    },
+    {
+      "token": "color.on-error-container",
+      "vuetify_key": "on-error-container",
+      "type": "custom",
+      "light": "#ffffff",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.on-success-container",
+      "vuetify_key": "on-success-container",
+      "type": "custom",
+      "light": "#ffffff",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.on-info-container",
+      "vuetify_key": "on-info-container",
+      "type": "custom",
+      "light": "#ffffff",
+      "alias_of": "palette-white"
+    },
+    {
+      "token": "color.on-warning-container",
+      "vuetify_key": "on-warning-container",
+      "type": "custom",
+      "light": "#3c2204",
+      "alias_of": "palette-yellow-800"
+    },
+    {
+      "token": "color.disabled",
+      "vuetify_key": "disabled",
+      "type": "custom",
+      "light": "#e6e6e9",
+      "dark": "#28282c",
+      "alias_of": "palette-neutral-gray-200"
+    },
+    {
+      "token": "color.stroke-light",
+      "vuetify_key": "stroke-light",
+      "type": "custom",
+      "light": "#9ea1af",
+      "dark": "#22242b",
+      "alias_of": "palette-themed-gray-300"
+    },
+    {
+      "token": "color.stroke-default",
+      "vuetify_key": "stroke-default",
+      "type": "custom",
+      "light": "#828596",
+      "dark": "#4f5161",
+      "alias_of": "palette-themed-gray-400"
+    },
+    {
+      "token": "color.text-primary",
+      "vuetify_key": "text-primary",
+      "type": "custom",
+      "light": "#020202",
+      "dark": "#f8f8f8",
+      "alias_of": "palette-themed-gray-950"
+    },
+    {
+      "token": "color.text-primary-inverted",
+      "vuetify_key": "text-primary-inverted",
+      "type": "custom",
+      "light": "#f8f8fb",
+      "dark": "#070708",
+      "alias_of": "palette-themed-gray-50"
+    },
+    {
+      "token": "color.text-secondary",
+      "vuetify_key": "text-secondary",
+      "type": "custom",
+      "light": "#383a45",
+      "dark": "#a6a6b1",
+      "alias_of": "palette-themed-gray-700"
+    },
+    {
+      "token": "color.text-secondary-inverted",
+      "vuetify_key": "text-secondary-inverted",
+      "type": "custom",
+      "light": "#676b7c",
+      "dark": "#5e5e66",
+      "alias_of": "palette-themed-gray-500"
+    },
+    {
+      "token": "color.text-placeholder",
+      "vuetify_key": "text-placeholder",
+      "type": "custom",
+      "light": "#676b7c",
+      "dark": "#71717b",
+      "alias_of": "palette-themed-gray-500"
+    }
+  ],
+  "$notes": {
+    "說明": "元件直接寫主題色名稱，如 color=\"primary\"、color=\"error\";要深一階用 primary-emphasis,不用 Vuetify 自動產生的 primary-darken-1。深色主題名為 dark_mode。以 $ 開頭之欄位為附註，Vuetify 不讀。tokens.css 之 --color-* 與本檔同值同源",
+    "usage": "import theme from './vuetify.theme.json';\ncreateVuetify({ theme: { defaultTheme: theme.defaultTheme, themes: theme.themes } })"
+  },
+  "$binding": "kit"
+}

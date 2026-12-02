@@ -1,0 +1,5 @@
+.v-btn--disabled.v-btn--variant-flat,
+.v-btn--disabled.v-btn--variant-elevated {
+  background: var(--component-VBtn-disabled-bg-color) !important;
+  color: color-mix(in srgb, var(--component-VBtn-disabled-on-bg-color) 26%, transparent) !important;
+}
