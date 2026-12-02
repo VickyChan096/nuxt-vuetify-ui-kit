@@ -19,12 +19,14 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
-      - run: npm ci
+      # 不用 npm ci：Windows 產生的 lock 檔缺少只有 Linux 會用到的 @emnapi/core，
+      # npm ci 一發現缺項就會停止；npm install 會照 lock 檔安裝並自動補上缺的套件
+      - run: npm install --no-audit --no-fund
       - run: npx nuxt generate
         env:
           # 網址為 https://<user>.github.io/<repo>/，所以 base 要帶 repo 名稱
