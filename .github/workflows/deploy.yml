@@ -32,7 +32,7 @@ jobs:
           # 網址為 https://<user>.github.io/<repo>/，所以 base 要帶 repo 名稱
           PAGES_BASE_URL: /${{ github.event.repository.name }}/
           NITRO_PRESET: github_pages
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: ./.output/public
 
@@ -44,4 +44,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
