@@ -10,13 +10,26 @@ import { isRequired } from '@/utils/common/form/isRequired'
 const variants = ['outlined', 'underlined'] as const
 const states = ['Default', 'Filled', 'Disabled', 'Readonly'] as const
 // 選項列：每一列套用一個 BaseDatepicker 選項，接在狀態列下方
-const dateOptions = ['use-roc-year', 'range', 'min-max', 'required', 'clearable', 'tooltip'] as const
+const dateOptions = [
+  'use-roc-year',
+  'range',
+  'multiple',
+  'enable-time',
+  'month-plugin',
+  'min-max',
+  'enable',
+  'required',
+  'clearable',
+  'unit',
+  'tooltip',
+] as const
 const rows = [...states, ...dateOptions]
 // 合併示範：列名下方補上一起示範的選項
 const rowNotes: Record<string, string | undefined> = {
   Filled: 'label info',
   range: 'use roc year',
   'min-max': '2026/01/05 – 01/20',
+  enable: '只開放平日',
   required: 'hint',
 }
 const densities = ['compact', 'comfortable', 'default'] as const
@@ -33,6 +46,9 @@ const initialValues: Record<string, string | string[] | null | undefined> = {
   Readonly: sample,
   'use-roc-year': sample,
   range: [sample, '2026-01-24'],
+  multiple: [sample, '2026-01-15'],
+  'enable-time': '2026-01-10T14:30:00',
+  'month-plugin': '2026-01',
   'min-max': sample,
   clearable: sample,
 }
@@ -56,12 +72,17 @@ const labelProps = computed(() => ({
 const [checkRequired] = isRequired()
 const errors = ref<Record<string, string | undefined>>({})
 
+const weekdays = [(date: Date) => date.getDay() !== 0 && date.getDay() !== 6]
+
 // 每一格對應的 props
 const cellProps = (row: string, column: string) => ({
-  mode: row === 'range' ? ('range' as const) : ('single' as const),
+  mode: row === 'range' || row === 'multiple' ? row : ('single' as const),
   useRocYear: era.value === '民國' || row === 'use-roc-year' || row === 'range',
   minDate: row === 'min-max' ? '2026-01-05' : undefined,
   maxDate: row === 'min-max' ? '2026-01-20' : undefined,
+  enableTime: row === 'enable-time',
+  monthPlugin: row === 'month-plugin',
+  enable: row === 'enable' ? weekdays : undefined,
   disabled: row === 'Disabled',
   readonly: row === 'Readonly',
   errorMessages: errors.value[`${row}-${column}`],
@@ -70,6 +91,7 @@ const cellProps = (row: string, column: string) => ({
   hint: row === 'required' ? '提示文字' : undefined,
   clearable: row === 'clearable',
   tooltip: row === 'tooltip' ? '聚焦時顯示的說明' : undefined,
+  unit: row === 'unit' ? '止' : undefined,
   labelInfo: row === 'Filled' ? '滑鼠移上去顯示的說明' : undefined,
 })
 
@@ -96,6 +118,7 @@ const asText = (value: string | string[] | null) => (typeof value === 'string' ?
     <template #head>
       <ul class="date-notes label-regular">
         <li>可直接打字：2026/1/10、2026-01-10、20260110；民國模式為 115/1/10、1150110</li>
+        <li>月曆上方可直接輸入年份，或用上下箭頭調整</li>
         <li>離開欄位或按 Enter 時套用，格式不對或超出範圍會還原成原本的值</li>
         <li><code>v-model</code> 一律為西元，例如 <code>2026-01-10T00:00:00+08:00</code></li>
       </ul>

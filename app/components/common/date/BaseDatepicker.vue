@@ -4,23 +4,17 @@ import TooltipBubble from '@/components/common/tooltip/TooltipBubble.vue'
 import BaseLabel from '@/components/common/form/BaseLabel.vue'
 import InfoTooltip from '@/components/common/tooltip/InfoTooltip.vue'
 import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldTextTop'
-import {
-  formatDateText,
-  formatYear,
-  formatYearOption,
-  fromModelText,
-  parseDateText,
-  rangeSeparator,
-  toModelText,
-} from '@/utils/common/date/dateText'
+import FlatpickrCalendar from '@/components/common/date/FlatpickrCalendar.vue'
+import { type DateKind, formatDateText, fromModelText, parseDateText, toModelText } from '@/utils/common/date/dateText'
 
 type DateValue = string | string[] | null
 
 /**
- * 日期欄位，可打字也可從月曆選。欄位參數與 BaseInput 一致，另有：
- * - mode：single（預設）v-model 為字串；range 為 [起, 迄]，選完兩個日期才更新
+ * 日期欄位，可打字也可從月曆（flatpickr）選。欄位參數與 BaseInput 一致，另有：
+ * - mode：single（預設）v-model 為字串；range 為 [起, 迄]，選完兩個日期才更新；multiple 為多個日期
  * - use-roc-year：欄位與月曆以民國年顯示、輸入（v-model 仍為西元）
- * - min-date、max-date：可選範圍（含當天）
+ * - min-date、max-date：可選範圍（含當天）；enable：只開放指定的日期
+ * - enable-time：加上時間；month-plugin：只選月份（v-model 為該月 1 日）
  * v-model 為含時區的 ISO 字串（2026-01-10T00:00:00+08:00），傳入 2026-01-10 也可以。
  * 打字在離開欄位或按 Enter 時套用；格式不對或超出範圍會還原成原本的值。
  * 驗證由頁面負責，錯誤用 error-messages 傳入。
@@ -33,10 +27,14 @@ const props = withDefaults(
     id?: string
     label?: string
     placeholder?: string
-    mode?: 'single' | 'range'
+    unit?: string
+    mode?: 'single' | 'multiple' | 'range'
     useRocYear?: boolean
     minDate?: string | null
     maxDate?: string | null
+    enable?: (string | Date | ((date: Date) => boolean))[]
+    enableTime?: boolean
+    monthPlugin?: boolean
     variant?: 'outlined' | 'underlined'
     density?: 'compact' | 'comfortable' | 'default'
     hint?: string
@@ -56,9 +54,11 @@ const props = withDefaults(
     id: undefined,
     label: undefined,
     placeholder: undefined,
+    unit: undefined,
     mode: 'single',
     minDate: undefined,
     maxDate: undefined,
+    enable: undefined,
     variant: 'outlined',
     density: 'compact',
     hint: undefined,
@@ -80,10 +80,15 @@ const tooltipVisible = ref(false)
 
 const textTop = computed(() => fieldTextTop(props.variant, props.density))
 const computedDensity = computed(() => fieldDensity(props.variant, props.density))
+const kind = computed<DateKind>(() => {
+  if (props.monthPlugin) return 'month'
+  return props.enableTime ? 'datetime' : 'date'
+})
 const placeholderText = computed(() => {
   if (props.placeholder) return props.placeholder
-  const format = props.useRocYear ? '民國年/月/日' : '年/月/日'
-  return props.mode === 'range' ? `${format}${rangeSeparator}${format}` : format
+  const year = props.useRocYear ? '民國年' : '年'
+  const format = { date: `${year}/月/日`, month: `${year}/月`, datetime: `${year}/月/日 時:分` }[kind.value]
+  return props.mode === 'range' ? `${format} 至 ${format}` : format
 })
 const computedHideDetails = computed(() => !props.errorMessages && props.hideDetails)
 const describedBy = computed(() => {
@@ -92,34 +97,55 @@ const describedBy = computed(() => {
 })
 
 // ── 值與顯示文字 ──
-const isRange = computed(() => props.mode === 'range')
+const separator = computed(() => (props.mode === 'range' ? ' 至 ' : ', '))
+const emptyValue = computed(() => (props.mode === 'multiple' ? [] : null))
 // 民國模式沒有指定下限時從民國元年開始，月曆才不會出現 0 或負的年份
-const min = computed(() => fromModelText(props.minDate) ?? (props.useRocYear ? new Date(1912, 0, 1) : undefined))
-const max = computed(() => fromModelText(props.maxDate))
-const dates = computed(() => {
-  const values = Array.isArray(model.value) ? model.value : [model.value]
-  return values.map(fromModelText).filter((date) => date !== undefined)
+const min = computed(
+  () => fromModelText(props.minDate, kind.value) ?? (props.useRocYear ? new Date(1912, 0, 1) : undefined)
+)
+const max = computed(() => {
+  const date = fromModelText(props.maxDate, kind.value)
+  // 可選時間的欄位，上限沒有指定時間時開放到當天最後一分鐘
+  if (date && kind.value === 'datetime' && !date.getHours() && !date.getMinutes()) date.setHours(23, 59)
+  return date
 })
+const toDates = (value: DateValue | undefined) =>
+  (Array.isArray(value) ? value : [value])
+    .map((item) => fromModelText(item, kind.value))
+    .filter((date) => date !== undefined)
+const dates = computed(() => toDates(model.value))
 
-const toText = (values: Date[]) => values.map((date) => formatDateText(date, props.useRocYear)).join(rangeSeparator)
+const toText = (values: Date[]) =>
+  values.map((date) => formatDateText(date, kind.value, props.useRocYear)).join(separator.value)
 const displayText = computed(() => toText(dates.value))
 const text = ref<string | null>(displayText.value)
 watch(displayText, (value) => (text.value = value))
 
 function setDates(values: Date[]) {
-  const sorted = values.toSorted((a, b) => a.getTime() - b.getTime()).map(toModelText)
-  model.value = isRange.value ? sorted : (sorted[0] ?? null)
-  text.value = toText(sorted.map(fromModelText).filter((date) => date !== undefined))
+  const sorted = values.toSorted((a, b) => a.getTime() - b.getTime())
+  const result = sorted.map(toModelText)
+  model.value = props.mode === 'single' ? (result[0] ?? null) : result.length ? result : emptyValue.value
+  text.value = toText(sorted)
 }
 
-const isAllowed = (date: Date) => !(min.value && date < min.value) && !(max.value && date > max.value)
+function isAllowed(date: Date) {
+  if ((min.value && date < min.value) || (max.value && date > max.value)) return false
+  if (!props.enable) return true
+  return props.enable.some((rule) => {
+    if (typeof rule === 'function') return rule(date)
+    const allowed = typeof rule === 'string' ? fromModelText(rule, 'date') : rule
+    return allowed?.toDateString() === date.toDateString()
+  })
+}
 
 function parseText(value: string) {
-  const parts = isRange.value ? value.split(/\s*[至~]\s*/) : [value]
-  const parsed = parts.map((part) => parseDateText(part, props.useRocYear)).filter((date) => date !== undefined)
-  return parsed.length === (isRange.value ? 2 : 1) && parsed.length === parts.length && parsed.every(isAllowed)
-    ? parsed
-    : undefined
+  const separators = { single: undefined, range: /\s*[至~]\s*/, multiple: /\s*[,，、]\s*/ }[props.mode]
+  const parts = separators ? value.split(separators) : [value]
+  if (props.mode === 'range' && parts.length !== 2) return undefined
+  const parsed = parts
+    .map((part) => parseDateText(part, kind.value, props.useRocYear))
+    .filter((date) => date !== undefined)
+  return parsed.length === parts.length && parsed.every(isAllowed) ? parsed : undefined
 }
 
 function commitText() {
@@ -127,7 +153,7 @@ function commitText() {
   const value = text.value?.trim() ?? ''
   if (value === displayText.value) return
   if (!value) {
-    model.value = null
+    model.value = emptyValue.value
     return
   }
   const parsed = parseText(value)
@@ -137,79 +163,44 @@ function commitText() {
 
 // ── 月曆 ──
 const menuOpen = ref(false)
+// 每次打開都重建月曆，讀取最新的設定，並丟掉上次只選一半的區間
+const calendarKey = ref(0)
 let focusOnOpen = false
-const viewMode = ref<'month' | 'months' | 'year'>('month')
-const viewMonth = ref(0)
-const viewYear = ref(0)
-// 區間只選了第一天時先記在這裡，選完兩天才更新 v-model
-const draft = ref<Date[]>()
-const pickerValue = computed(() => {
-  if (isRange.value) return draft.value ?? dates.value
-  return dates.value[0] ?? null
-})
-
-// 月曆打開時停在目前選取的日期，沒有值就是今天，並限制在可選範圍內
-function initialDate() {
-  const date = dates.value[0] ?? new Date()
-  if (min.value && date < min.value) return min.value
-  if (max.value && date > max.value) return max.value
-  return date
-}
+const calendarRef = useTemplateRef('calendar')
 
 function openMenu() {
-  if (props.disabled || props.readonly) {
-    focusOnOpen = false
-    return
-  }
+  if (props.disabled || props.readonly || menuOpen.value) return
+  calendarKey.value++
   menuOpen.value = true
 }
 
-watch(
-  menuOpen,
-  (open) => {
-    draft.value = undefined
-    if (!open) return
-    const target = initialDate()
-    viewMode.value = 'month'
-    viewMonth.value = target.getMonth()
-    viewYear.value = target.getFullYear()
-  },
-  { flush: 'sync' }
-)
-
-// 按 ↓ 打開月曆並把焦點移到日期上，之後用方向鍵選、Enter 確定
-const pickerRef = useTemplateRef('picker')
-
 function focusCalendar() {
-  if (!focusOnOpen) return
+  if (focusOnOpen) calendarRef.value?.focusDay()
   focusOnOpen = false
-  pickerRef.value?.focusDate(toModelText(initialDate()).slice(0, 10))
 }
 
+// 按 ↓ 打開月曆並把焦點移到日期上，之後用方向鍵選、Enter 確定
 function openByKeyboard() {
+  if (props.disabled || props.readonly) return
   focusOnOpen = true
   if (menuOpen.value) focusCalendar()
   else openMenu()
 }
 
+const focusField = () => document.getElementById(innerId.value)?.focus()
+
 function closeMenu() {
   // 焦點在月曆裡（鍵盤操作）時還給輸入框
-  const focusInside = document.activeElement?.closest(`[id="${calendarId.value}"]`)
+  if (document.activeElement?.closest(`[id="${calendarId.value}"]`)) focusField()
   menuOpen.value = false
-  if (focusInside) document.getElementById(innerId.value)?.focus()
 }
 
-function pick(value: unknown) {
-  const picked = (Array.isArray(value) ? value : [value]).filter((date) => date instanceof Date)
-  const first = picked[0]
-  const last = picked.at(-1)
-  if (!first || !last) return
-  if (isRange.value && picked.length < 2) {
-    draft.value = picked
-    return
-  }
-  setDates(isRange.value ? [first, last] : [first])
-  closeMenu()
+function pick(values: Date[]) {
+  // 區間要選完兩天才更新
+  if (props.mode === 'range' && values.length !== 2) return
+  setDates(values)
+  // 多選與選時間可能還要繼續操作，不自動關閉
+  if (props.mode !== 'multiple' && !props.enableTime) closeMenu()
 }
 
 // ── 欄位事件 ──
@@ -225,12 +216,14 @@ const blur = (event: FocusEvent) => {
   if (next instanceof Element && !next.closest(`[id="${calendarId.value}"]`)) menuOpen.value = false
   emit('blur', model.value)
 }
-const enter = () => {
+const enter = (event: KeyboardEvent) => {
+  // 還在輸入或月曆開著時，Enter 只套用日期，不送出表單
+  if (menuOpen.value || (text.value ?? '') !== displayText.value) event.preventDefault()
   commitText()
   menuOpen.value = false
 }
 const clear = () => {
-  model.value = null
+  model.value = emptyValue.value
 }
 const activatorProps = {
   'aria-haspopup': undefined,
@@ -317,57 +310,25 @@ const activatorProps = {
             @after-enter="focusCalendar"
           >
             <div :id="calendarId" role="dialog" :aria-label="`選擇${label ?? '日期'}`" class="calendar">
-              <VDatePicker
-                ref="picker"
-                v-model:month="viewMonth"
-                v-model:year="viewYear"
-                v-model:view-mode="viewMode"
-                :model-value="pickerValue"
-                :multiple="isRange ? 'range' : false"
+              <FlatpickrCalendar
+                ref="calendar"
+                :key="calendarKey"
+                :dates="dates"
+                :mode="mode"
+                :kind="kind"
+                :use-roc-year="useRocYear"
                 :min="min"
                 :max="max"
-                color="primary"
-                hide-header
-                show-adjacent-months
-                @update:model-value="pick"
-              >
-                <!-- 自訂控制列：Vuetify 內建的年份只能顯示西元 -->
-                <template #controls="{ disabled: disabledControls, openMonths, openYears, prevMonth, nextMonth }">
-                  <VBtn
-                    icon="mdi:chevron-left"
-                    aria-label="上個月"
-                    :disabled="disabledControls.includes('prev-month')"
-                    @click="prevMonth"
-                  />
-                  <div class="calendar-title">
-                    <VBtn
-                      append-icon="mdi:menu-down"
-                      :aria-label="`${formatYear(viewYear, useRocYear)}，選擇年份`"
-                      :text="formatYear(viewYear, useRocYear)"
-                      @click="openYears"
-                    />
-                    <VBtn
-                      append-icon="mdi:menu-down"
-                      :aria-label="`${viewMonth + 1} 月，選擇月份`"
-                      :text="`${viewMonth + 1} 月`"
-                      @click="openMonths"
-                    />
-                  </div>
-                  <VBtn
-                    icon="mdi:chevron-right"
-                    aria-label="下個月"
-                    :disabled="disabledControls.includes('next-month')"
-                    @click="nextMonth"
-                  />
-                </template>
-                <template #year="{ year, props: yearProps }">
-                  <VBtn v-bind="yearProps" :key="year.value" :text="formatYearOption(year.value, useRocYear)" />
-                </template>
-              </VDatePicker>
+                :enable="enable"
+                @pick="pick"
+                @close="closeMenu"
+                @leave="focusField"
+              />
             </div>
           </VMenu>
         </template>
       </VTextField>
+      <span v-if="unit" class="field-unit label-medium">{{ unit }}</span>
       <p v-if="hint" :id="hintId" class="field-hint">{{ hint }}</p>
     </div>
   </FieldWrap>
@@ -376,20 +337,9 @@ const activatorProps = {
 <style scoped>
 /* 標籤列、hint、圖示按鈕等共用排版在 _field.scss（field-*） */
 .calendar {
-  max-inline-size: calc(100vw - 1.5rem);
   border: var(--foundation-border-width-root) solid var(--color-stroke-light);
   border-radius: var(--foundation-rounded-md);
   box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 16%);
   overflow: hidden;
-}
-
-.calendar > .v-date-picker {
-  max-inline-size: 100%;
-}
-
-.calendar-title {
-  display: flex;
-  flex: 1;
-  justify-content: center;
 }
 </style>
