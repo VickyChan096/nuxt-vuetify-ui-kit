@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import BaseButton from '@/components/common/button/BaseButton.vue'
 import BaseIconButton from '@/components/common/button/BaseIconButton.vue'
+import BaseCheckbox from '@/components/common/checkbox/BaseCheckbox.vue'
 import BaseInput from '@/components/common/input/BaseInput.vue'
 import ShowcaseCard from '@/components/example/showcase/ShowcaseCard.vue'
 import ShowcaseCheckboxGroup from '@/components/example/showcase/ShowcaseCheckboxGroup.vue'
@@ -87,11 +88,11 @@ const stateProps = (state: string) => ({
         </ShowcaseControlRow>
         <ShowcaseControlRow label="圖示 Icon">
           <div class="icon-option">
-            <VCheckbox v-model="usePrependIcon" label="prepend-icon" hide-details density="compact" color="primary" />
+            <BaseCheckbox v-model="usePrependIcon" label="prepend-icon" class="icon-toggle" />
             <BaseInput v-model="prependIconName" label="prepend-icon 圖示名稱" invisible-label placeholder="mdi:star" />
           </div>
           <div class="icon-option">
-            <VCheckbox v-model="useAppendIcon" label="append-icon" hide-details density="compact" color="primary" />
+            <BaseCheckbox v-model="useAppendIcon" label="append-icon" class="icon-toggle" />
             <BaseInput v-model="appendIconName" label="append-icon 圖示名稱" invisible-label placeholder="mdi:chevron-right" />
           </div>
         </ShowcaseControlRow>
@@ -159,12 +160,13 @@ const stateProps = (state: string) => ({
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.25rem 0.75rem;
   max-inline-size: 100%;
 }
 
-.icon-option > .v-checkbox {
+.icon-option > .icon-toggle {
   flex: none;
+  inline-size: auto;
 }
 
 .icon-option > :last-child {

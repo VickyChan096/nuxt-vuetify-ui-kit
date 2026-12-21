@@ -29,13 +29,17 @@
 // TODO: 建議 tokens 補 14px（0.875rem）字級；補上後改用新 token，移除這裡的 font-size 覆寫
 .v-text-field .v-messages__message,
 .v-radio-group .v-messages__message,
+.base-checkbox .v-messages__message,
+.base-checkbox-group .v-messages__message,
 .field-hint {
   @include tokens.typography('label', 'regular');
   font-size: 0.875rem;
 }
 
 .v-text-field .v-input__details,
-.v-radio-group .v-input__details {
+.v-radio-group .v-input__details,
+.base-checkbox .v-input__details,
+.base-checkbox-group .v-input__details {
   padding-block: var(--component-Common-details-padding-top) var(--component-Common-details-padding-bottom);
 }
 
