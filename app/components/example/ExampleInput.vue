@@ -59,12 +59,6 @@ const labelProps = computed(() => ({
 const [checkRequired] = isRequired()
 const errors = ref<Record<string, string | undefined>>({})
 
-// 各列的 hint：required 示範一般提示；clearable 說明圖示的內距
-const hints: Record<string, string | undefined> = {
-  required: '提示文字',
-  clearable: '圖示與框線間距同文字內距（details padding inline）',
-}
-
 // 每一格對應的 props
 const cellProps = (row: string, column: string) => ({
   disabled: row === 'Disabled',
@@ -74,7 +68,7 @@ const cellProps = (row: string, column: string) => ({
   clearable: row === 'clearable',
   prependInnerIcon: row === 'clearable' ? 'mdi:magnify' : undefined,
   unit: row === 'unit' ? '單位' : undefined,
-  hint: hints[row],
+  hint: row === 'required' ? '提示文字' : undefined,
   tooltip: row === 'tooltip' ? '聚焦時顯示的說明' : undefined,
   labelInfo: row === 'Filled' ? '滑鼠移上去顯示的說明' : undefined,
 })
