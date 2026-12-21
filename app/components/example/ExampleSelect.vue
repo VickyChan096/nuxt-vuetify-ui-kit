@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BaseButton from '@/components/common/button/BaseButton.vue'
+import BaseCombobox from '@/components/common/select/BaseCombobox.vue'
 import BaseSelect from '@/components/common/select/BaseSelect.vue'
 import InfoTooltip from '@/components/common/tooltip/InfoTooltip.vue'
 import ShowcaseCard from '@/components/example/showcase/ShowcaseCard.vue'
@@ -14,6 +15,7 @@ const selectOptions = ['required', 'clearable', 'multiple', 'chips', 'null-optio
 // 兩大區塊：Select 有完整矩陣與選項區塊；Autocomplete 只留預設與多選，不放選項區塊（維持預設密度、標籤）
 const selectRows = [...states, ...selectOptions]
 const autocompleteRows = ['Default', 'multiple', 'chips'] as const
+const comboboxRows = ['Default', 'Filled', 'Disabled', 'clearable', 'maxlength'] as const
 // 合併示範：列名下方補上一起示範的選項（required 帶 hint、Filled 帶 label info、null-option 帶 null text）
 const rowNotes: Record<string, string | undefined> = {
   required: 'hint',
@@ -33,6 +35,22 @@ const items = [
   { text: '選項四', value: 4 },
   { text: '這是一個很長的選項一共有十六個字', value: 5 },
 ]
+
+// Combobox：選項是純文字，也可以輸入選項以外的內容
+const comboboxItems = ['東華大學', '台灣大學', '中央研究院', '這是一個很長的選項一共有十六個字']
+const comboboxValues = reactive<Record<string, string | null>>(
+  Object.fromEntries(
+    comboboxRows.flatMap((row) =>
+      variants.map((variant) => [`${row}-${variant}`, row === 'Default' || row === 'maxlength' ? null : '東華大學'])
+    )
+  )
+)
+const comboboxProps = (row: string) => ({
+  disabled: row === 'Disabled',
+  clearable: row === 'clearable',
+  maxlength: row === 'maxlength' ? 10 : undefined,
+  hint: row === 'maxlength' ? '最多 10 個字' : undefined,
+})
 
 // 多欄位對齊：外層設 --field-label-width（固定欄寬）與 --field-label-align，行內標籤即可對齊
 const alignColumns = ['標籤靠左', '標籤靠右'] as const
@@ -187,6 +205,26 @@ function validate() {
             :items="items"
             :variant="variants[columnIndex]"
             v-bind="cellProps('autocomplete', row, column)"
+          />
+        </div>
+      </template>
+    </ShowcaseCard>
+
+    <ShowcaseCard subtitle="Combobox" title="樣式 / 狀態" :rows="comboboxRows" :columns="variants" span="full">
+      <template #column="{ column, label }">
+        <span class="column-head">
+          {{ label }}
+          <InfoTooltip v-if="column === 'underlined'" text="underlined 固定使用 compact" placement="bottom" />
+        </span>
+      </template>
+      <template #cell="{ row, column, columnIndex }">
+        <div class="matrix-cell">
+          <BaseCombobox
+            v-model="comboboxValues[`${row}-${column}`]"
+            label="標籤"
+            :items="comboboxItems"
+            :variant="variants[columnIndex]"
+            v-bind="comboboxProps(row)"
           />
         </div>
       </template>
