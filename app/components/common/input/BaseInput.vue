@@ -152,7 +152,7 @@ const updateValue = () => {
             :aria-label="appendInnerIconLabel"
             :title="appendInnerIconLabel"
             :disabled="disabled"
-            class="input-icon-button"
+            class="field-icon-button"
             @click="emit('toggle-append-inner')"
           >
             <VIcon :icon="appendInnerIcon" size="1.25em" aria-hidden="true" />
@@ -167,25 +167,3 @@ const updateValue = () => {
     </div>
   </FieldWrap>
 </template>
-
-<style lang="scss" scoped>
-/* 標籤列、單位、hint 等共用排版在 _field.scss（field-*） */
-.input-icon-button {
-  display: flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: inherit;
-
-  /* 圖示顏色比照 Vuetify 清除圖示（.v-field__clearable）；只套在圖示，focus 外框維持原色 */
-  .v-icon {
-    opacity: var(--v-medium-emphasis-opacity);
-  }
-
-  &:focus-visible {
-    outline: var(--focus-visible);
-  }
-}
-</style>

@@ -113,3 +113,23 @@
 .field-control:not(:has(.v-input__details)) .field-hint {
   padding-block-start: var(--component-Common-details-padding-top);
 }
+
+// 欄位內的圖示按鈕（顯示密碼、開啟月曆）
+.field-icon-button {
+  display: flex;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+
+  // 圖示顏色比照 Vuetify 清除圖示（.v-field__clearable）；只套在圖示，focus 外框維持原色
+  .v-icon {
+    opacity: var(--v-medium-emphasis-opacity);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-visible);
+  }
+}

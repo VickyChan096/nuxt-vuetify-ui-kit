@@ -5,6 +5,7 @@ import ExampleButtons from '@/components/example/ExampleButtons.vue'
 import ExampleCheckbox from '@/components/example/ExampleCheckbox.vue'
 import ExampleChips from '@/components/example/ExampleChips.vue'
 import ExampleColors from '@/components/example/ExampleColors.vue'
+import ExampleDatepicker from '@/components/example/ExampleDatepicker.vue'
 import ExampleFonts from '@/components/example/ExampleFonts.vue'
 import ExampleInput from '@/components/example/ExampleInput.vue'
 import ExampleMenu from '@/components/example/ExampleMenu.vue'
@@ -37,6 +38,7 @@ const storyGroups = [
       { id: 'input', label: '輸入欄位', icon: 'mdi:form-textbox', component: ExampleInput },
       { id: 'textarea', label: '多行輸入', icon: 'mdi:form-textarea', component: ExampleTextarea },
       { id: 'select', label: '下拉選單', icon: 'mdi:form-dropdown', component: ExampleSelect },
+      { id: 'date', label: '日期', icon: 'mdi:calendar-month', component: ExampleDatepicker },
       { id: 'radio', label: '單選', icon: 'mdi:radiobox-marked', component: ExampleRadio },
       { id: 'checkbox', label: '複選', icon: 'mdi:checkbox-marked-outline', component: ExampleCheckbox },
       { id: 'switch', label: '開關', icon: 'mdi:toggle-switch-outline', component: ExampleSwitches },
