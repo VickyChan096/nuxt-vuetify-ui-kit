@@ -16,14 +16,16 @@ const props = withDefaults(
   }
 )
 
-const controlId = computed(() => (props.tag === 'label' ? props.for?.toString() : undefined))
+// for：對應控制項的 id。標籤自身的 id 一律是 `${for}-label`，供控制項的 aria-labelledby 使用；
+// tag 為 p 時（例如 radio 群組，<label> 不能指向群組）只產生 id、不輸出 for 屬性
+const controlId = computed(() => props.for?.toString())
 </script>
 
 <template>
   <component
     :is="tag"
     :id="controlId ? `${controlId}-label` : undefined"
-    :for="controlId"
+    :for="tag === 'label' ? controlId : undefined"
     class="base-label label-medium"
     :class="{ 'sr-only': invisibleLabel }"
     :style="{ color }"
@@ -34,6 +36,8 @@ const controlId = computed(() => (props.tag === 'label' ? props.for?.toString() 
 
 <style scoped>
 .base-label {
+  /* tag 為 p 時去掉瀏覽器預設的上下 margin */
+  margin: 0;
   color: var(--color-text-secondary);
 }
 

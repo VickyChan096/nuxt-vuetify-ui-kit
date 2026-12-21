@@ -1,50 +1,41 @@
 @use '../preprocess' as tokens;
 
-// outlined：左右內距（Vuetify 預設 16px，有圖示的一側寫死 12px）統一用 token，錯誤訊息、hint 縮排同值，文字左緣對齊
 .v-field--variant-outlined {
   --v-field-padding-start: var(--component-Common-details-padding-inline);
-  --v-field-padding-end: var(--component-Common-details-padding-inline);
 
   &.v-field--prepended {
     padding-inline-start: var(--component-Common-details-padding-inline);
   }
-
   &.v-field--appended {
     padding-inline-end: var(--component-Common-details-padding-inline);
   }
 }
 
-// 框線透明度（未 hover、未 focus 時）改讀 token
-// 放進 vuetify-components layer、特異度只比 Vuetify 的 .v-field__outline 高一級：hover、focus、error 的規則（特異度更高）照樣生效
-// 不放 layer 的話會蓋過整個 Vuetify layer，hover、focus 的框線就不會變深
 @layer vuetify-components {
   .v-field .v-field__outline {
     --v-field-border-opacity: var(--component-VTextField-outline-opacity);
   }
 }
 
-// outlined focus 框線加粗
+// for a11y
 .v-text-field .v-field--variant-outlined.v-field--focused .v-field__outline {
   --v-field-border-width: 3px;
 }
 
-// underlined 文字下方補 8px，避免貼著底線（Vuetify 預設下方內距為 0）
 .v-field--variant-underlined {
   --v-field-padding-bottom: 8px;
 }
 
-// ── 錯誤訊息、hint ──
-
-// 字級一致：label regular 改 0.875rem
 // TODO: 建議 tokens 補 14px（0.875rem）字級；補上後改用新 token，移除這裡的 font-size 覆寫
 .v-text-field .v-messages__message,
+.v-radio-group .v-messages__message,
 .field-hint {
   @include tokens.typography('label', 'regular');
   font-size: 0.875rem;
 }
 
-// 訊息區上下間距（Vuetify 預設上 6px、下 0）
-.v-text-field .v-input__details {
+.v-text-field .v-input__details,
+.v-radio-group .v-input__details {
   padding-block: var(--component-Common-details-padding-top) var(--component-Common-details-padding-bottom);
 }
 
@@ -52,7 +43,6 @@
   padding-inline: var(--component-Common-details-padding-inline);
 }
 
-// 錯誤訊息不做位移動畫
 .v-messages__message.slide-y-transition-move {
   transition: none;
 }

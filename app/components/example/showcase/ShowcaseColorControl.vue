@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import BaseInput from '@/components/common/input/BaseInput.vue'
+import BaseRadioGroup from '@/components/common/radio/BaseRadioGroup.vue'
 import ShowcaseControlRow from '@/components/example/showcase/ShowcaseControlRow.vue'
+import type { RadioValue } from '@/types/common/radio/RadioOption'
 
 /**
  * 展示頁用的選色控制項，放在 ShowcaseCard 的 #controls 裡，自成一行。
@@ -18,8 +20,14 @@ const presets = ['primary', 'secondary', 'error'] as const
 const choices = [...presets, 'custom'] as const
 type Choice = (typeof choices)[number]
 
+const choiceItems = choices.map((option) => ({ text: option, value: option }))
 const choice = ref<Choice>('primary')
 const customInput = ref('#f3f3f3')
+
+const select = (value: RadioValue | undefined) => {
+  const option = choices.find((item) => item === value)
+  if (option) choice.value = option
+}
 
 function resolveCustom(raw: string) {
   const value = raw.trim()
@@ -39,9 +47,13 @@ watch(customInput, (value) => {
 
 <template>
   <ShowcaseControlRow :label="label">
-    <VRadioGroup v-model="choice" inline hide-details density="compact" color="primary">
-      <VRadio v-for="option in choices" :key="option" :label="option" :value="option" />
-    </VRadioGroup>
+    <BaseRadioGroup
+      :model-value="choice"
+      :label="label"
+      invisible-label
+      :items="choiceItems"
+      @update:model-value="select"
+    />
     <div class="custom-input">
       <BaseInput
         v-model="customInput"

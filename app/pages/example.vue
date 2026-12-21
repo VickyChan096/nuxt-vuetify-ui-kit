@@ -8,6 +8,7 @@ import ExampleFonts from '@/components/example/ExampleFonts.vue'
 import ExampleInput from '@/components/example/ExampleInput.vue'
 import ExampleMenu from '@/components/example/ExampleMenu.vue'
 import ExampleProgress from '@/components/example/ExampleProgress.vue'
+import ExampleRadio from '@/components/example/ExampleRadio.vue'
 import ExampleSelect from '@/components/example/ExampleSelect.vue'
 import ExampleSwitches from '@/components/example/ExampleSwitches.vue'
 import TokenPreviewControl from '@/components/example/TokenPreviewControl.vue'
@@ -33,6 +34,7 @@ const storyGroups = [
       { id: 'button', label: '按鈕', icon: 'mdi:gesture-tap-button', component: ExampleButtons },
       { id: 'input', label: '輸入欄位', icon: 'mdi:form-textbox', component: ExampleInput },
       { id: 'select', label: '下拉選單', icon: 'mdi:form-dropdown', component: ExampleSelect },
+      { id: 'radio', label: '單選', icon: 'mdi:radiobox-marked', component: ExampleRadio },
       { id: 'switch', label: '開關', icon: 'mdi:toggle-switch-outline', component: ExampleSwitches },
       { id: 'menu', label: '選單', icon: 'mdi:menu-open', component: ExampleMenu },
       { id: 'chip', label: '標籤', icon: 'mdi:tag-outline', component: ExampleChips },
