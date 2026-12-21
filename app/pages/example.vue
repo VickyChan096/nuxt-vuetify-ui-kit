@@ -12,6 +12,7 @@ import ExampleProgress from '@/components/example/ExampleProgress.vue'
 import ExampleRadio from '@/components/example/ExampleRadio.vue'
 import ExampleSelect from '@/components/example/ExampleSelect.vue'
 import ExampleSwitches from '@/components/example/ExampleSwitches.vue'
+import ExampleTextarea from '@/components/example/ExampleTextarea.vue'
 import TokenPreviewControl from '@/components/example/TokenPreviewControl.vue'
 
 const theme = useTheme()
@@ -34,6 +35,7 @@ const storyGroups = [
     stories: [
       { id: 'button', label: '按鈕', icon: 'mdi:gesture-tap-button', component: ExampleButtons },
       { id: 'input', label: '輸入欄位', icon: 'mdi:form-textbox', component: ExampleInput },
+      { id: 'textarea', label: '多行輸入', icon: 'mdi:form-textarea', component: ExampleTextarea },
       { id: 'select', label: '下拉選單', icon: 'mdi:form-dropdown', component: ExampleSelect },
       { id: 'radio', label: '單選', icon: 'mdi:radiobox-marked', component: ExampleRadio },
       { id: 'checkbox', label: '複選', icon: 'mdi:checkbox-marked-outline', component: ExampleCheckbox },
