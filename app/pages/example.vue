@@ -339,9 +339,18 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
     display: flex;
     align-items: center;
     gap: 0.5rem;
+    /* 疊在內容上方，搭配下方 .story-panel 的負 margin */
+    position: relative;
+    z-index: 1;
     padding: 0.5rem 1rem 0.5rem 0.5rem;
     border-block-end: var(--foundation-border-width-root) solid var(--color-stroke-light);
     background-color: var(--color-surface);
+  }
+
+  /* 往上延伸 2px 墊在頂部列底下：畫面比例不是整數（例如 DevTools 模擬裝置）時，
+     兩者交界落在半個像素，沒有重疊的話底線會兩側粗、中間細 */
+  .story-panel {
+    margin-block-start: -2px;
   }
 
   .compact-title {
