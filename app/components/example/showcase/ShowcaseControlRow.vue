@@ -38,15 +38,16 @@ const labelId = useId()
   min-inline-size: 0;
 }
 
-/* Vuetify 的 v-input、BaseRadioGroup 的 FieldWrap 預設會撐滿剩餘空間，這裡讓 radio / checkbox 群組只佔自身寬度，後面的輸入框才會緊接在旁 */
+/* Vuetify 的 v-input、BaseRadioGroup 的 FieldWrap 預設會撐滿剩餘空間，這裡讓 radio / checkbox 群組只佔自身寬度，後面的輸入框才會緊接在旁；放不下時縮到整行寬，選項自動換行 */
 .row-content > :deep(.v-input),
 .row-content > :deep(.field-wrap) {
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   width: auto;
+  max-inline-size: 100%;
 }
 
-/* 窄螢幕：項目名稱改到上方 */
-@media (max-width: 40rem) {
+/* 卡片較窄時：項目名稱改到上方 */
+@container (max-width: 40rem) {
   .showcase-control-row {
     grid-template-columns: minmax(0, 1fr);
   }

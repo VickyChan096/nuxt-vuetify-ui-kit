@@ -91,6 +91,6 @@ watch(tokensCss, () => nextTick(readTokens))
 
 .specimen {
   margin: 0;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 </style>

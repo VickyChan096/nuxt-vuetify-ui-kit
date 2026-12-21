@@ -33,10 +33,12 @@ const titleId = useId()
 
 .showcase-head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.25rem;
   padding: 1.25rem 1.5rem;
   border-radius: 4px;
   background-color: var(--color-surface);
+  overflow-wrap: anywhere;
 }
 
 .showcase-head h2,

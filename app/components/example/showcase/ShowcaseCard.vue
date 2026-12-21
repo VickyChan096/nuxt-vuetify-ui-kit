@@ -10,6 +10,7 @@ import BaseIconButton from '@/components/common/button/BaseIconButton.vue'
  * - subtitle：卡片副標（選填），例如同一區塊有多個元件時標出 BaseButton、BaseIconButton
  * - #controls：卡片專屬的調整選項（每個大項目用 ShowcaseControlRow 一行），
  *   位於表頭／標題列下方，預設收合，按表頭右側的箭頭展開
+ * RWD：多欄的規格矩陣表在卡片寬度不足時改為直式堆疊（每列一個區塊，欄名移到各格前面，放不下時內容往下掉）
  * span：auto 佔一格；wide 在空間足夠時佔兩格；full 佔滿整列
  */
 const props = withDefaults(
@@ -23,7 +24,7 @@ const props = withDefaults(
   { subtitle: undefined, rows: undefined, columns: undefined, span: 'auto' }
 )
 
-defineSlots<{
+const slots = defineSlots<{
   default?: () => unknown
   /** 卡片專屬的調整選項（每個大項目用 ShowcaseControlRow 一行） */
   controls?: () => unknown
@@ -38,6 +39,9 @@ const titleId = useId()
 const subtitleId = useId()
 const controlsId = useId()
 const tableColumns = computed(() => (props.columns?.length ? props.columns : ['']))
+const multiColumn = computed(() => tableColumns.value.length > 1)
+// 只有一欄又沒有展開按鈕的表格，在手機也放得下，不需要堆疊
+const stackable = computed(() => multiColumn.value || Boolean(slots.controls))
 // 有副標時，副標是 h3、卡片標題降為 h4
 const titleTag = computed(() => (props.subtitle ? 'h4' : 'h3'))
 const labelledBy = computed(() => (props.subtitle ? `${subtitleId} ${titleId}` : titleId))
@@ -51,20 +55,21 @@ const displayLabel = (text: string) => text.replaceAll('-', ' ')
   <article class="showcase-card" :class="`showcase-card--${span}`" :aria-labelledby="labelledBy">
     <h3 v-if="subtitle" :id="subtitleId" class="card-subtitle subtitle2-bold">{{ subtitle }}</h3>
 
-    <div v-if="rows" class="table-scroll">
-      <table class="spec-table">
-        <thead>
-          <tr>
-            <td class="corner">
+    <!-- 堆疊時 display 會改掉，瀏覽器可能不再視為表格，因此明確標上 role -->
+    <div v-if="rows" class="table-wrap" :class="{ 'table-wrap--stackable': stackable }">
+      <table class="spec-table" role="table">
+        <thead role="rowgroup">
+          <tr class="head-row" role="row">
+            <td class="corner" role="cell">
               <component :is="titleTag" :id="titleId" class="label-bold">{{ title }}</component>
             </td>
-            <th v-for="(column, columnIndex) in tableColumns" :key="column" scope="col" class="label-medium">
+            <th v-for="(column, columnIndex) in tableColumns" :key="column" scope="col" role="columnheader" class="label-medium">
               <slot name="column" :column="column" :label="displayLabel(column)" :column-index="columnIndex">{{
                 displayLabel(column)
               }}</slot>
             </th>
             <!-- 有選項才多一個窄欄放展開按鈕，避免窄螢幕時與欄名重疊 -->
-            <td v-if="$slots.controls" class="toggle-col">
+            <td v-if="$slots.controls" class="toggle-col" role="cell">
               <BaseIconButton
                 icon="mdi:filter-variant"
                 :aria-label="controlsOpen ? '收合調整選項' : '展開調整選項'"
@@ -76,19 +81,27 @@ const displayLabel = (text: string) => text.replaceAll('-', ' ')
               />
             </td>
           </tr>
-          <tr v-if="$slots.controls" v-show="controlsOpen" :id="controlsId" class="controls-row">
-            <td :colspan="tableColumns.length + 2">
+          <tr v-if="$slots.controls" v-show="controlsOpen" :id="controlsId" class="controls-row" role="row">
+            <td role="cell" :colspan="tableColumns.length + 2">
               <div class="controls-panel"><slot name="controls" /></div>
             </td>
           </tr>
         </thead>
-        <tbody>
-          <tr v-for="(row, rowIndex) in rows" :key="row">
-            <th scope="row" class="label-medium">
+        <tbody role="rowgroup">
+          <tr v-for="(row, rowIndex) in rows" :key="row" role="row">
+            <th scope="row" role="rowheader" class="label-medium">
               <slot name="row" :row="row" :label="displayLabel(row)" :row-index="rowIndex">{{ displayLabel(row) }}</slot>
             </th>
-            <td v-for="(column, columnIndex) in tableColumns" :key="column">
-              <slot name="cell" :row="row" :column="column" :row-index="rowIndex" :column-index="columnIndex" />
+            <td v-for="(column, columnIndex) in tableColumns" :key="column" role="cell">
+              <!-- 堆疊時才顯示的欄名；只有一欄時不需要 -->
+              <div v-if="multiColumn" class="cell-label label-medium">
+                <slot name="column" :column="column" :label="displayLabel(column)" :column-index="columnIndex">{{
+                  displayLabel(column)
+                }}</slot>
+              </div>
+              <div class="cell-content">
+                <slot name="cell" :row="row" :column="column" :row-index="rowIndex" :column-index="columnIndex" />
+              </div>
             </td>
             <td v-if="$slots.controls" class="toggle-col" aria-hidden="true" />
           </tr>
@@ -120,7 +133,7 @@ const displayLabel = (text: string) => text.replaceAll('-', ' ')
   </article>
 </template>
 
-<style scoped>
+<style scoped lang="scss">
 .showcase-card {
   /* 表頭列底色：卡片底色混一點框線色，淺色、深色模式都看得出區隔 */
   --showcase-head-bg: color-mix(in srgb, var(--color-surface), var(--color-stroke-light) 15%);
@@ -194,9 +207,15 @@ const displayLabel = (text: string) => text.replaceAll('-', ' ')
   padding: 1.25rem;
 }
 
-/* 規格矩陣表 */
-.table-scroll {
+/* 規格矩陣表：以卡片寬度（而非視窗寬度）決定是否堆疊。
+   overflow 只是保險，例如在選項區輸入很長的按鈕文字時才會用到 */
+.table-wrap {
+  container-type: inline-size;
   overflow-x: auto;
+}
+
+.cell-label {
+  display: none;
 }
 
 .spec-table {
@@ -267,6 +286,93 @@ const displayLabel = (text: string) => text.replaceAll('-', ' ')
 .corner > * {
   margin: 0;
   color: var(--color-text-primary);
+}
+
+/* 堆疊版面：每列一個區塊，列名在上、各欄依序往下排 */
+@mixin stacked {
+  .table-wrap--stackable {
+    .spec-table,
+    .spec-table thead,
+    .spec-table tbody,
+    .spec-table tbody tr,
+    .spec-table .controls-row,
+    .spec-table .controls-row > td {
+      display: block;
+    }
+
+    .spec-table .head-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* 欄名改由各格的 .cell-label 顯示 */
+    .spec-table .head-row > th,
+    .spec-table tbody .toggle-col {
+      display: none;
+    }
+
+    .spec-table .corner,
+    .spec-table .toggle-col {
+      inline-size: auto;
+    }
+
+    .spec-table tbody tr {
+      padding: 1.25rem;
+    }
+
+    .spec-table tbody tr + tr {
+      border-block-start: var(--foundation-border-width-root) solid var(--showcase-divider);
+    }
+
+    .spec-table tbody th {
+      display: block;
+      inline-size: auto;
+      padding: 0 0 0.25rem;
+      color: var(--color-text-primary);
+      font-weight: var(--typography-font-weight-bold);
+      white-space: normal;
+    }
+
+    /* 欄名 + 內容並排；內容放不下時自動換到欄名下方 */
+    .spec-table tbody td:not(.toggle-col) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.375rem 1rem;
+      padding: 0.5rem 0;
+      border-inline-start: 0;
+      text-align: start;
+    }
+
+    .spec-table tbody td:last-child {
+      padding-block-end: 0;
+    }
+
+    .cell-label {
+      display: block;
+      flex: 0 0 7.5rem; /* 容得下「Underlined + 說明圖示」，各欄內容才會對齊 */
+      color: var(--color-text-secondary);
+      text-transform: capitalize;
+    }
+
+    .cell-content {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+    }
+  }
+}
+
+@container (max-width: 40rem) {
+  @include stacked;
+}
+
+/* 滿版卡片的內容較寬（輸入欄位、大字級），提早堆疊 */
+@container (max-width: 52rem) {
+  .showcase-card--full {
+    @include stacked;
+  }
 }
 </style>
 

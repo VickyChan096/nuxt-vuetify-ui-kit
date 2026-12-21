@@ -199,10 +199,10 @@ function validate() {
   display: contents;
 }
 
-/* 每格最小寬度：撐住表格寬度，窄螢幕時由卡片的橫向捲軸捲動，不擠壓欄位
+/* 每格最小寬度：表格時不擠壓欄位；手機放不下時以卡片內寬（扣左右內距 2.5rem）為上限
    contain：寬度不受內容（chips）影響，各欄平均分配，chips 超出時換行 */
 .matrix-cell {
-  min-inline-size: 16rem;
+  min-inline-size: min(16rem, 100cqi - 2.5rem);
   contain: inline-size;
 }
 
@@ -224,7 +224,7 @@ function validate() {
 .align-demo {
   display: grid;
   gap: 1rem;
-  min-inline-size: 20rem;
+  min-inline-size: min(20rem, 100cqi - 2.5rem);
 }
 
 .column-head {

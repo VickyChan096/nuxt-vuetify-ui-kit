@@ -204,9 +204,9 @@ function validatePassword() {
   display: contents;
 }
 
-/* 每格最小寬度：撐住表格寬度，窄螢幕時由卡片的橫向捲軸捲動，不擠壓欄位 */
+/* 每格最小寬度：表格時不擠壓欄位；手機放不下時以卡片內寬（扣左右內距 2.5rem）為上限 */
 .matrix-cell {
-  min-inline-size: 16rem;
+  min-inline-size: min(16rem, 100cqi - 2.5rem);
 }
 
 /* required 列的 outlined 格：欄位右側放「驗證」按鈕，按鈕密度跟著欄位 */
@@ -242,10 +242,9 @@ function validatePassword() {
   gap: 0.25rem;
 }
 
-/* 每格最小寬度同上方表格，窄螢幕由橫向捲軸捲動 */
 .align-demo {
   display: grid;
   gap: 1rem;
-  min-inline-size: 20rem;
+  min-inline-size: min(20rem, 100cqi - 2.5rem);
 }
 </style>

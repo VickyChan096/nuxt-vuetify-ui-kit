@@ -157,8 +157,10 @@ const stateProps = (state: string) => ({
 
 .icon-option {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.25rem;
+  max-inline-size: 100%;
 }
 
 .icon-option > .v-checkbox {
@@ -167,6 +169,7 @@ const stateProps = (state: string) => ({
 
 .icon-option > :last-child {
   inline-size: 12rem;
+  max-inline-size: 100%;
 }
 
 .is-hover :deep(.v-btn__overlay) {
