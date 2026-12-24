@@ -5,15 +5,9 @@ import FieldWrap from '@/components/common/form/FieldWrap.vue'
 import TooltipBubble from '@/components/common/tooltip/TooltipBubble.vue'
 import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldMetrics'
 
-/**
- * 多行輸入，參數與 BaseInput 一致，另有：
- * - rows：預設行數；auto-grow：隨內容長高，max-rows 為長高的上限（超過後在欄位內捲動）
- * - counter：顯示字數，有 maxlength 時顯示「字數 / 上限」
- * 頭尾空白在離開欄位時去除。v-model 不要加 .trim：輸入中就去空白，剛按下的換行可能被吃掉（例如 auto-grow 時）。
- * 驗證由頁面負責，錯誤用 error-messages 傳入。
- */
 const emit = defineEmits<{
   (e: 'focus' | 'blur', value: string | null | undefined): void
+  (e: 'click:append-inner'): void
 }>()
 const props = withDefaults(
   defineProps<{
@@ -27,6 +21,9 @@ const props = withDefaults(
     placeholder?: string
     variant?: 'outlined' | 'underlined'
     density?: 'compact' | 'comfortable' | 'default'
+    prependInnerIcon?: string
+    appendInnerIcon?: string
+    appendInnerIconLabel?: string
     rows?: number
     autoGrow?: boolean
     maxRows?: number
@@ -51,6 +48,9 @@ const props = withDefaults(
     placeholder: undefined,
     variant: 'outlined',
     density: 'compact',
+    prependInnerIcon: undefined,
+    appendInnerIcon: undefined,
+    appendInnerIconLabel: undefined,
     rows: 2,
     maxRows: undefined,
     maxlength: undefined,
@@ -67,6 +67,7 @@ const slots = useSlots()
 const generatedId = useId()
 const innerId = computed(() => props.id || generatedId)
 const hintId = computed(() => `${innerId.value}-hint`)
+const counterId = computed(() => `${innerId.value}-counter`)
 
 const textTop = computed(() => fieldTextTop(props.variant, props.density))
 const hasTooltip = computed(() => Boolean(props.tooltip || slots.default))
@@ -74,10 +75,20 @@ const tooltipVisible = ref(false)
 
 const placeholderText = computed(() => props.placeholder || (props.label ? `輸入${props.label}` : '輸入'))
 const computedDensity = computed(() => fieldDensity(props.variant, props.density))
-// 字數顯示在訊息區，有 counter 時訊息區必須保留
-const computedHideDetails = computed(() => !props.errorMessages && !props.counter && props.hideDetails)
+const counterText = computed(() => {
+  if (!props.counter) return undefined
+  const length = model.value?.length ?? 0
+  return props.maxlength ? `${length} / ${props.maxlength}` : String(length)
+})
+const counterWithHint = computed(() => Boolean(props.hint))
+const counterInDetails = computed(() => Boolean(counterText.value) && !counterWithHint.value)
+const computedHideDetails = computed(() => !props.errorMessages && !counterInDetails.value && props.hideDetails)
 const describedBy = computed(() => {
-  const ids = [props.errorMessages ? `${innerId.value}-messages` : undefined, props.hint ? hintId.value : undefined]
+  const ids = [
+    props.errorMessages ? `${innerId.value}-messages` : undefined,
+    props.hint ? hintId.value : undefined,
+    props.counter && !(props.errorMessages && counterInDetails.value) ? counterId.value : undefined,
+  ]
   return ids.filter(Boolean).join(' ') || undefined
 })
 
@@ -88,9 +99,7 @@ function focus() {
 
 function blur() {
   tooltipVisible.value = false
-  const trimmed = model.value?.trim()
-  if (!props.readonly && trimmed !== model.value) model.value = trimmed
-  emit('blur', trimmed)
+  emit('blur', model.value)
 }
 </script>
 
@@ -112,6 +121,9 @@ function blur() {
       />
     </template>
     <FieldControl :unit="unit" :hint="hint" :hint-id="hintId">
+      <template v-if="counterText && counterWithHint" #hint-end>
+        <span :id="counterId" class="field-counter">{{ counterText }}</span>
+      </template>
       <TooltipBubble v-if="hasTooltip" v-model="tooltipVisible" :tooltip="tooltip">
         <slot />
       </TooltipBubble>
@@ -122,17 +134,17 @@ function blur() {
         :variant="variant"
         :density="computedDensity"
         color="primary"
+        :prepend-inner-icon="prependInnerIcon"
         :rows="rows"
         :auto-grow="autoGrow"
         :max-rows="maxRows"
-        :counter="counter || undefined"
-        :persistent-counter="counter"
         :maxlength="maxlength"
         :minlength="minlength"
         :disabled="disabled"
         :readonly="readonly"
-        :clearable="clearable"
-        :persistent-clear="clearable"
+        :clearable="clearable && !readonly && !disabled"
+        :persistent-clear="clearable && !readonly && !disabled"
+        :no-resize="disabled || readonly"
         :error-messages="errorMessages"
         :hide-details="computedHideDetails"
         :aria-required="required ? true : undefined"
@@ -140,7 +152,37 @@ function blur() {
         :aria-describedby="describedBy"
         @focus="focus"
         @blur="blur"
-      />
+      >
+        <template v-if="counterInDetails" #details>
+          <span :id="counterId" class="field-counter component-small-regular">{{ counterText }}</span>
+        </template>
+        <template v-if="appendInnerIcon" #append-inner>
+          <button
+            type="button"
+            :aria-label="appendInnerIconLabel"
+            :title="appendInnerIconLabel"
+            :disabled="disabled"
+            class="field-icon-button"
+            @click="emit('click:append-inner')"
+          >
+            <VIcon :icon="appendInnerIcon" aria-hidden="true" />
+          </button>
+        </template>
+      </VTextarea>
     </FieldControl>
   </FieldWrap>
 </template>
+
+<style scoped>
+.field-counter {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+}
+
+.v-input__details .field-counter {
+  align-self: flex-start;
+  padding-inline-start: 1rem;
+}
+</style>

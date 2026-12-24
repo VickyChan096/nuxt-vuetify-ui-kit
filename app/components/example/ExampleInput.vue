@@ -117,10 +117,6 @@ const passwordRules = [
         <li>輸入值會自動去掉前後空白</li>
         <li>未設定 <code>placeholder</code> 時，自動顯示「輸入」加上標籤文字</li>
         <li><code>type="number"</code> 時，超出 <code>min</code>、<code>max</code> 的值會自動改成上下限，可以清空</li>
-        <li>
-          <code>append-inner-icon</code> 圖示按鈕客製：可用鍵盤操作並有聚焦外框，按鈕名稱由
-          <code>append-inner-icon-label</code> 設定
-        </li>
       </ul>
       <ShowcaseFieldNotes />
     </template>

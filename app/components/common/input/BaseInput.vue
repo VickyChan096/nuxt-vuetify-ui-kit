@@ -94,11 +94,11 @@ function blur() {
   emit('blur', model.value)
 }
 
-function updateValue() {
-  if (props.type !== 'number' || model.value === '' || model.value == null) return
-  const value = Number(model.value)
-  if (props.max !== undefined && value > props.max) model.value = props.max
-  else if (props.min !== undefined && value < props.min) model.value = props.min
+function updateValue(value: number | string | null | undefined) {
+  if (props.type !== 'number' || value === '' || value == null) return
+  const number = Number(value)
+  if (props.max !== undefined && number > props.max) model.value = props.max
+  else if (props.min !== undefined && number < props.min) model.value = props.min
 }
 </script>
 
@@ -140,8 +140,8 @@ function updateValue() {
         :hide-spin-buttons="hideSpinButtons"
         :disabled="disabled"
         :readonly="readonly"
-        :clearable="clearable"
-        :persistent-clear="clearable"
+        :clearable="clearable && !readonly && !disabled"
+        :persistent-clear="clearable && !readonly && !disabled"
         :error-messages="errorMessages"
         :hide-details="computedHideDetails"
         :aria-required="required ? true : undefined"
