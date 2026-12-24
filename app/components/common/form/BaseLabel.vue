@@ -35,6 +35,7 @@ const controlId = computed(() => props.for?.toString())
 <style scoped>
 .base-label {
   margin: 0;
+  overflow-wrap: anywhere;
   color: var(--color-text-secondary);
 }
 

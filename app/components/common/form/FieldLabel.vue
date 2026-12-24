@@ -38,9 +38,11 @@ const props = withDefaults(
   gap: 0.25rem;
 }
 
-/* 隱藏標籤：sr-only 不佔空間，外層也不佔格線的一列，避免上方多出一段列間距 */
 .field-label-row--hidden {
   display: contents;
+}
+.field-label-row--hidden > .info-tooltip {
+  justify-self: start;
 }
 
 .field-label-row--inline {

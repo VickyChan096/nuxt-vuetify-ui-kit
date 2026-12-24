@@ -7,19 +7,15 @@
 @use 'preprocess' as tokens;
 
 @each $name in tokens.$text-styles {
-  .#{$name} {
-    @include tokens.text-style($name);
+  @each $weight in tokens.$font-weights {
+    .#{$name}-#{$weight} {
+      @include tokens.text-style($name, $weight);
+    }
   }
 }
 
 @each $name in tokens.$component-text-styles {
   .#{$name} {
     @include tokens.component-text-style($name);
-  }
-}
-
-@each $weight in tokens.$font-weights {
-  .text-weight-#{$weight} {
-    font-weight: var(--foundation-font-weight-#{$weight});
   }
 }

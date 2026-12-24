@@ -66,7 +66,6 @@ const labelProps = computed(() => ({
 }))
 
 // 驗證由頁面負責，錯誤用 error-messages 傳入
-const [checkRequired] = isRequired()
 const errors = ref<Record<string, string | undefined>>({})
 
 const weekdays = [(date: Date) => date.getDay() !== 0 && date.getDay() !== 6]
@@ -94,7 +93,7 @@ function validate() {
   errors.value = Object.fromEntries(
     variants.map((variant) => {
       const key = `required-${variant}`
-      const result = checkRequired?.(matrix[key])
+      const result = isRequired(matrix[key])
       return [key, typeof result === 'string' ? result : undefined]
     })
   )

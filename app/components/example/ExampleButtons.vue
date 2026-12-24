@@ -67,10 +67,10 @@ const stateProps = (state: string) => ({
         </li>
         <li><code>BaseButton</code> 固定 <code>size="default"</code>，可調 <code>density</code></li>
         <li>
-          <code>BaseButton</code> 高度已客製，與表單輸入元件相同，並排時可以對齊：依 density 使用
+          <code>BaseButton</code> 高度客製，與表單輸入元件相同，並排時可以對齊：依 density 使用
           <code>--component-Common-control-height-{density}</code>
         </li>
-        <li><code>BaseButton</code> 最小寬度已客製為 100px；stacked 維持 Vuetify 預設</li>
+        <li><code>BaseButton</code> 最小寬度客製為 100px；stacked 維持 Vuetify 預設</li>
         <li>
           <code>BaseButton</code> 文字字級套用 tokens：一般為 <code>component-default-medium</code>，stacked 為
           <code>component-small-medium</code>

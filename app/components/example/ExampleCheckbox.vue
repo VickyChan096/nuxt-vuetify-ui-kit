@@ -15,9 +15,8 @@ const densities = ['compact', 'comfortable', 'default'] as const
 const labelTypes = ['上方', '行內', '隱藏'] as const
 
 // 驗證由頁面負責，錯誤用 error-messages 傳入
-const [checkRequired] = isRequired()
 function errorOf(value: boolean | CheckboxValue[] | null | undefined) {
-  const result = checkRequired?.(value)
+  const result = isRequired(value)
   return typeof result === 'string' ? result : undefined
 }
 

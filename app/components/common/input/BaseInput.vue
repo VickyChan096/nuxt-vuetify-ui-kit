@@ -7,7 +7,7 @@ import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldMetrics'
 
 const emit = defineEmits<{
   (e: 'focus' | 'blur', value: number | string | null | undefined): void
-  (e: 'toggle-append-inner'): void
+  (e: 'click:append-inner'): void
 }>()
 const props = withDefaults(
   defineProps<{
@@ -158,9 +158,9 @@ function updateValue() {
             :title="appendInnerIconLabel"
             :disabled="disabled"
             class="field-icon-button"
-            @click="emit('toggle-append-inner')"
+            @click="emit('click:append-inner')"
           >
-            <VIcon :icon="appendInnerIcon" size="1.25em" aria-hidden="true" />
+            <VIcon :icon="appendInnerIcon" aria-hidden="true" />
           </button>
         </template>
       </VTextField>

@@ -41,6 +41,7 @@ withDefaults(
   grid-column: 1;
   margin: 0;
   padding-block-end: var(--component-Common-details-padding-bottom);
+  overflow-wrap: anywhere;
   color: var(--color-text-secondary);
 }
 .field-control:has(.v-input--indent-details) .field-hint {

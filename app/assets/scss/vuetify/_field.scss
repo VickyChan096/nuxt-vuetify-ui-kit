@@ -1,10 +1,15 @@
 @use '../preprocess' as tokens;
 
-/* 框線客製一般狀態的透明度 */
+/* 一般狀態的框線透明度客製 */
 @layer vuetify-components {
   .v-field .v-field__outline {
     --v-field-border-opacity: var(--component-VControl-outline-opacity);
   }
+}
+/* 停用狀態的透明度客製 */
+.v-input--disabled,
+.v-input--disabled .v-field {
+  --v-disabled-opacity: var(--component-VControl-disabled-opacity);
 }
 /* outlined 的左右內距：左側框線到文字或 prepend-inner 圖示；有 append-inner 圖示或清除按鈕時，右側框線到圖示 */
 .v-field--variant-outlined {
