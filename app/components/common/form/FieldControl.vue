@@ -17,7 +17,10 @@ withDefaults(
   <div class="field-control">
     <slot />
     <span v-if="unit" class="field-unit component-default-regular">{{ unit }}</span>
-    <p v-if="hint" :id="hintId" class="field-hint component-small-regular">{{ hint }}</p>
+    <div v-if="hint || $slots['hint-end']" class="field-footer component-small-regular">
+      <p v-if="hint" :id="hintId" class="field-hint">{{ hint }}</p>
+      <slot name="hint-end" />
+    </div>
   </div>
 </template>
 
@@ -37,21 +40,28 @@ withDefaults(
   white-space: nowrap;
 }
 
-.field-hint {
+.field-footer {
+  display: flex;
   grid-column: 1;
-  margin: 0;
+  gap: 1rem;
   padding-block-end: var(--component-Common-details-padding-bottom);
-  overflow-wrap: anywhere;
   color: var(--color-text-secondary);
 }
-.field-control:has(.v-input--indent-details) .field-hint {
+.field-control:has(.v-input--indent-details) .field-footer {
   padding-inline: var(--component-Common-details-padding-inline);
 }
-.field-control:not(:has(.v-input__details)) .field-hint {
+.field-control:not(:has(.v-input__details)) .field-footer {
   padding-block-start: var(--component-Common-details-padding-top);
 }
 
-.field-control:has(.field-hint) :deep(.v-input__details) {
+.field-hint {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.field-control:has(.field-footer) :deep(.v-input__details) {
   padding-block-end: 0;
 }
 </style>

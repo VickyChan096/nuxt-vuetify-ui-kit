@@ -40,6 +40,10 @@ const listId = useId()
         有錯誤時會被錯誤訊息取代，所以未使用）：固定顯示在欄位下方，有錯誤時仍保留、排在錯誤訊息下方；寬度與輸入框相同，字級與錯誤訊息相同
       </li>
       <li><code>unit</code> 為客製功能：單位顯示在輸入框右側，與輸入文字對齊，文字樣式與標籤相同</li>
+      <li>
+        <code>append-inner-icon</code> 圖示按鈕客製：可用鍵盤操作並有聚焦外框，按鈕名稱由
+        <code>append-inner-icon-label</code> 設定
+      </li>
       <li>標籤有三種位置：上方（預設）、行內、隱藏（畫面上不顯示，報讀軟體仍會念出）</li>
       <li>
         多個行內標籤要對齊時，在外層設 <code>--field-label-width</code> 統一欄寬、<code>--field-label-align</code>

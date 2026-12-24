@@ -53,10 +53,6 @@
 .v-messages__message.slide-y-transition-move {
   transition: none;
 }
-/* textarea 字數計數字級與錯誤訊息、hint 一致 */
-.v-text-field .v-counter {
-  @include tokens.component-text-style('component-small-regular');
-}
 
 /* 欄位右側的圖示按鈕 */
 .field-icon-button {
@@ -75,4 +71,9 @@
   &:focus-visible {
     outline: var(--focus-visible);
   }
+}
+
+/* textarea 的捲軸與後方圖示按鈕拉開，聚焦外框不會壓到捲軸 */
+.v-textarea .v-field:has(.v-field__append-inner) .v-field__field {
+  margin-inline-end: 4px;
 }
