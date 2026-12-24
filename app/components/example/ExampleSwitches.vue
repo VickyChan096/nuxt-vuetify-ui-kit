@@ -21,7 +21,7 @@ const notify = ref(true)
     <ShowcaseCard title="互動 Interactive">
       <div class="switch-demo">
         <BaseSwitch v-model="notify" label="接收通知" />
-        <p role="status" class="label-regular">{{ notify ? '已開啟' : '已關閉' }}</p>
+        <p role="status" class="showcase-text-body">{{ notify ? '已開啟' : '已關閉' }}</p>
       </div>
     </ShowcaseCard>
   </ShowcaseSection>
@@ -34,7 +34,6 @@ const notify = ref(true)
 }
 
 .switch-demo p {
-  margin: 0;
   color: var(--color-text-secondary);
 }
 </style>

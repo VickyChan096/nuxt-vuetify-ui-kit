@@ -1,11 +1,25 @@
 @use 'preprocess' as tokens;
 
+@layer vuetify-core.reset {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  p,
+  ul,
+  ol {
+    margin: 0;
+  }
+}
+
 html[data-theme='dark_mode'] {
   color-scheme: dark;
 }
 
 body {
-  @include tokens.typography('body1');
+  @include tokens.text-style('body-default');
   background-color: var(--color-background);
   color: var(--color-text-primary);
 }

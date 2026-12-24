@@ -1,6 +1,7 @@
 import { h, type FunctionalComponent } from 'vue'
 import { createVuetify } from 'vuetify'
 import type { IconProps } from 'vuetify'
+import { zhHant } from 'vuetify/locale'
 import { Icon } from '#components'
 import { defaultTheme, themes } from '@/assets/vuetify.theme.json'
 
@@ -12,6 +13,8 @@ IconifyIcon.inheritAttrs = false
 export default defineNuxtPlugin((nuxtApp) => {
   const vuetify = createVuetify({
     ssr: true,
+    // 元件內建文字（月曆、aria-label 等）與日期格式使用繁體中文
+    locale: { locale: 'zhHant', messages: { zhHant } },
     theme: { defaultTheme, themes },
     icons: {
       defaultSet: 'iconify',

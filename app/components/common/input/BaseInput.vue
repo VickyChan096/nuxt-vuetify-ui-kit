@@ -1,9 +1,9 @@
 <script lang="ts" setup>
+import FieldControl from '@/components/common/form/FieldControl.vue'
+import FieldLabel from '@/components/common/form/FieldLabel.vue'
 import FieldWrap from '@/components/common/form/FieldWrap.vue'
 import TooltipBubble from '@/components/common/tooltip/TooltipBubble.vue'
-import BaseLabel from '@/components/common/form/BaseLabel.vue'
-import InfoTooltip from '@/components/common/tooltip/InfoTooltip.vue'
-import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldTextTop'
+import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldMetrics'
 
 const emit = defineEmits<{
   (e: 'focus' | 'blur', value: number | string | null | undefined): void
@@ -13,6 +13,11 @@ const props = withDefaults(
   defineProps<{
     id?: string
     label?: string
+    labelInfo?: string
+    inlineLabel?: boolean
+    invisibleLabel?: boolean
+    column?: string
+    tooltip?: string
     placeholder?: string
     type?: 'text' | 'number' | 'url' | 'password' | 'email' | 'tel' | 'datetime-local'
     variant?: 'outlined' | 'underlined'
@@ -20,10 +25,6 @@ const props = withDefaults(
     prependInnerIcon?: string
     appendInnerIcon?: string
     appendInnerIconLabel?: string
-    unit?: string
-    hint?: string
-    tooltip?: string
-    labelInfo?: string
     maxlength?: number
     minlength?: number
     max?: number
@@ -36,13 +37,15 @@ const props = withDefaults(
     clearable?: boolean
     errorMessages?: string | null
     hideDetails?: boolean
-    inlineLabel?: boolean
-    invisibleLabel?: boolean
-    column?: string
+    unit?: string
+    hint?: string
   }>(),
   {
     id: undefined,
     label: undefined,
+    labelInfo: undefined,
+    column: undefined,
+    tooltip: undefined,
     placeholder: undefined,
     type: 'text',
     variant: 'outlined',
@@ -50,10 +53,6 @@ const props = withDefaults(
     prependInnerIcon: undefined,
     appendInnerIcon: undefined,
     appendInnerIconLabel: undefined,
-    unit: undefined,
-    hint: undefined,
-    tooltip: undefined,
-    labelInfo: undefined,
     maxlength: undefined,
     minlength: undefined,
     max: undefined,
@@ -62,7 +61,8 @@ const props = withDefaults(
     hideSpinButtons: true,
     errorMessages: undefined,
     hideDetails: true,
-    column: undefined,
+    unit: undefined,
+    hint: undefined,
   }
 )
 const model = defineModel<number | string | null>()
@@ -71,26 +71,30 @@ const slots = useSlots()
 const generatedId = useId()
 const innerId = computed(() => props.id || generatedId)
 const hintId = computed(() => `${innerId.value}-hint`)
-const tooltipVisible = ref(false)
 
 const textTop = computed(() => fieldTextTop(props.variant, props.density))
-const computedDensity = computed(() => fieldDensity(props.variant, props.density))
+const hasTooltip = computed(() => Boolean(props.tooltip || slots.default))
+const tooltipVisible = ref(false)
+
 const placeholderText = computed(() => props.placeholder || (props.label ? `輸入${props.label}` : '輸入'))
+const computedDensity = computed(() => fieldDensity(props.variant, props.density))
 const computedHideDetails = computed(() => !props.errorMessages && props.hideDetails)
 const describedBy = computed(() => {
   const ids = [props.errorMessages ? `${innerId.value}-messages` : undefined, props.hint ? hintId.value : undefined]
   return ids.filter(Boolean).join(' ') || undefined
 })
 
-const focus = () => {
-  if (props.tooltip || slots.default) tooltipVisible.value = true
+function focus() {
+  if (hasTooltip.value) tooltipVisible.value = true
   emit('focus', model.value)
 }
-const blur = () => {
+
+function blur() {
   tooltipVisible.value = false
   emit('blur', model.value)
 }
-const updateValue = () => {
+
+function updateValue() {
   if (props.type !== 'number' || model.value === '' || model.value == null) return
   const value = Number(model.value)
   if (props.max !== undefined && value > props.max) model.value = props.max
@@ -103,20 +107,20 @@ const updateValue = () => {
     :label="label"
     :inline-label="inlineLabel && !invisibleLabel"
     :column="column"
-    align="start"
     :style="{ '--field-text-top': textTop }"
   >
     <template v-if="label" #label>
-      <div
-        class="field-label-row label-regular"
-        :class="{ 'field-label-row--inline': inlineLabel && !invisibleLabel, 'field-label-row--hidden': invisibleLabel }"
-      >
-        <BaseLabel :for="innerId" :label="label" :required="required" :invisible-label="invisibleLabel" />
-        <InfoTooltip v-if="labelInfo" :text="labelInfo" />
-      </div>
+      <FieldLabel
+        :for="innerId"
+        :label="label"
+        :required="required"
+        :inline="inlineLabel"
+        :invisible="invisibleLabel"
+        :info="labelInfo"
+      />
     </template>
-    <div class="field-control">
-      <TooltipBubble v-if="tooltip || slots.default" v-model="tooltipVisible" :tooltip="tooltip">
+    <FieldControl :unit="unit" :hint="hint" :hint-id="hintId">
+      <TooltipBubble v-if="hasTooltip" v-model="tooltipVisible" :tooltip="tooltip">
         <slot />
       </TooltipBubble>
       <VTextField
@@ -140,6 +144,7 @@ const updateValue = () => {
         :persistent-clear="clearable"
         :error-messages="errorMessages"
         :hide-details="computedHideDetails"
+        :aria-required="required ? true : undefined"
         :aria-invalid="errorMessages ? true : undefined"
         :aria-describedby="describedBy"
         @focus="focus"
@@ -152,40 +157,13 @@ const updateValue = () => {
             :aria-label="appendInnerIconLabel"
             :title="appendInnerIconLabel"
             :disabled="disabled"
-            class="input-icon-button"
+            class="field-icon-button"
             @click="emit('toggle-append-inner')"
           >
             <VIcon :icon="appendInnerIcon" size="1.25em" aria-hidden="true" />
           </button>
         </template>
-        <template v-if="slots.append" #append>
-          <slot name="append" />
-        </template>
       </VTextField>
-      <span v-if="unit" class="field-unit label-medium">{{ unit }}</span>
-      <p v-if="hint" :id="hintId" class="field-hint">{{ hint }}</p>
-    </div>
+    </FieldControl>
   </FieldWrap>
 </template>
-
-<style lang="scss" scoped>
-/* 標籤列、單位、hint 等共用排版在 _field.scss（field-*） */
-.input-icon-button {
-  display: flex;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: inherit;
-
-  /* 圖示顏色比照 Vuetify 清除圖示（.v-field__clearable）；只套在圖示，focus 外框維持原色 */
-  .v-icon {
-    opacity: var(--v-medium-emphasis-opacity);
-  }
-
-  &:focus-visible {
-    outline: var(--focus-visible);
-  }
-}
-</style>

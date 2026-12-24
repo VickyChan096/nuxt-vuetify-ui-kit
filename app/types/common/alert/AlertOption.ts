@@ -6,8 +6,9 @@ export type Alert = {
   title?: string
   text?: string
   closable?: boolean
-  icon?: string
+  icon?: string | false
   type?: 'success' | 'info' | 'warning' | 'error'
   timer?: boolean
+  timeout?: number
   onCloseEvent?: () => void
 }

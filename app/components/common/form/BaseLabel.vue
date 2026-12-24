@@ -16,15 +16,15 @@ const props = withDefaults(
   }
 )
 
-const controlId = computed(() => (props.tag === 'label' ? props.for?.toString() : undefined))
+const controlId = computed(() => props.for?.toString())
 </script>
 
 <template>
   <component
     :is="tag"
     :id="controlId ? `${controlId}-label` : undefined"
-    :for="controlId"
-    class="base-label label-medium"
+    :for="tag === 'label' ? controlId : undefined"
+    class="base-label component-default-regular"
     :class="{ 'sr-only': invisibleLabel }"
     :style="{ color }"
   >
@@ -34,6 +34,7 @@ const controlId = computed(() => (props.tag === 'label' ? props.for?.toString() 
 
 <style scoped>
 .base-label {
+  margin: 0;
   color: var(--color-text-secondary);
 }
 

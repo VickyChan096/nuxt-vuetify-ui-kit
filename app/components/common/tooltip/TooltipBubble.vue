@@ -13,9 +13,7 @@ const props = withDefaults(
 )
 const model = defineModel<boolean>()
 
-// tooltip 移到頁面最外層（#teleports）並以 fixed 定位，不會被外層 overflow 裁切；
-// 定位目標是放置 TooltipBubble 的父元素，打開時與捲動、縮放時重新計算
-const anchor = ref<HTMLElement>()
+const anchor = useTemplateRef('anchor')
 const position = ref({ x: 0, y: 0 })
 
 function updatePosition() {
@@ -32,21 +30,20 @@ function updatePosition() {
   position.value = points[props.placement]
 }
 
-watch(model, (open) => {
-  if (open) {
-    updatePosition()
-    window.addEventListener('scroll', updatePosition, true)
-    window.addEventListener('resize', updatePosition)
-  } else {
-    window.removeEventListener('scroll', updatePosition, true)
-    window.removeEventListener('resize', updatePosition)
-  }
-})
-
-onBeforeUnmount(() => {
+function stopTracking() {
   window.removeEventListener('scroll', updatePosition, true)
   window.removeEventListener('resize', updatePosition)
+}
+
+watch([model, () => props.placement], ([open]) => {
+  stopTracking()
+  if (!open) return
+  updatePosition()
+  window.addEventListener('scroll', updatePosition, true)
+  window.addEventListener('resize', updatePosition)
 })
+
+onBeforeUnmount(stopTracking)
 </script>
 
 <template>
@@ -55,7 +52,7 @@ onBeforeUnmount(() => {
     <Transition :name="`tooltip-fade-${placement}`">
       <div
         v-if="model"
-        class="tooltip label-regular"
+        class="tooltip component-default-regular"
         :class="`tooltip--${placement}`"
         :style="{ left: `${position.x}px`, top: `${position.y}px` }"
         role="tooltip"
@@ -69,17 +66,15 @@ onBeforeUnmount(() => {
 <style lang="scss" scoped>
 $arrow: 6px;
 $offset: v-bind(offset);
-// tooltip 配色：surface-variant 反過來用，底色 on-surface-variant、文字 surface-variant
-$background-color: var(--color-on-surface-variant);
 $gap: calc($offset + $arrow);
+$background-color: var(--color-surface-variant);
 
-/* left / top 為目標邊緣的點，translate 把 tooltip 移到該點外側；transform 留給進出場動畫 */
 .tooltip {
   position: fixed;
   padding: 8px 12px;
   width: max-content;
   max-width: 300px;
-  color: var(--color-surface-variant);
+  color: var(--color-on-surface-variant);
   background-color: $background-color;
   border-radius: var(--foundation-rounded-md);
   pointer-events: none;

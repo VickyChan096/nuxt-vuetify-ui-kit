@@ -1,14 +1,22 @@
 <script setup lang="ts">
 import type { AlertProps } from '@/types/common/alert/AlertOption'
 
+/**
+ * 提示訊息。預設為浮在右上角的提示；加上 inline 則放在頁面內容中。
+ * - variant：tonal（預設，淺底加外框）、flat（深色底）
+ * - icon：不傳時依 type 顯示；傳 false 隱藏
+ * - timer：自動關閉並顯示倒數條，滑鼠移上去或聚焦時暫停；timeout 為毫秒，預設 5 秒。
+ *   type="error" 預設不自動關閉，需要時自行指定 timeout
+ */
 const emit = defineEmits<{ 'close-event': [] }>()
-const props = withDefaults(defineProps<AlertProps & { inline?: boolean; variant?: 'outlined' | 'flat' | 'tonal' }>(), {
+const props = withDefaults(defineProps<AlertProps & { inline?: boolean; variant?: 'flat' | 'tonal' }>(), {
   title: undefined,
   text: undefined,
   icon: undefined,
   type: undefined,
   timer: true,
-  variant: 'outlined',
+  timeout: undefined,
+  variant: 'tonal',
 })
 
 const modelValue = defineModel<boolean>({ default: true })
@@ -29,27 +37,24 @@ const colorStyles = computed(() => {
   )
 })
 
-onMounted(() => {
-  watch(
-    [modelValue, () => props.timer],
-    ([visible, timed], _, onCleanup) => {
-      if (!visible || !timed) return
-      const timeout = setTimeout(() => {
-        modelValue.value = false
-      }, 1500)
-      onCleanup(() => clearTimeout(timeout))
-    },
-    { immediate: true }
-  )
+const autoCloseTimeout = computed(() => {
+  if (!props.timer) return -1
+  return props.timeout ?? (props.type === 'error' ? -1 : 5000)
 })
+// 浮動的錯誤訊息不會自動關閉，一定要有關閉按鈕
+const showClose = computed(() => props.closable || (!props.inline && props.timer && autoCloseTimeout.value <= 0))
 </script>
 
 <template>
   <Transition name="base-alert" appear @after-leave="emit('close-event')">
     <VAlert
       v-if="modelValue"
+      v-model="modelValue"
       :title="title"
-      :closable="closable"
+      :text="text"
+      :closable="showClose"
+      :timer="autoCloseTimeout > 0"
+      :timeout="autoCloseTimeout"
       :type="type"
       :color="type ? (variant === 'flat' ? 'var(--alert-bg-color)' : 'var(--alert-text-color)') : undefined"
       :icon="icon"
@@ -60,11 +65,10 @@ onMounted(() => {
       close-label="關閉訊息"
       class="base-alert"
       :class="{ 'base-alert--floating': !inline }"
-      @click:close="modelValue = false"
     >
-      <slot name="text">
-        <p v-if="text">{{ text }}</p>
-      </slot>
+      <template v-if="$slots.text" #text>
+        <slot name="text" />
+      </template>
     </VAlert>
   </Transition>
 </template>
@@ -72,6 +76,9 @@ onMounted(() => {
 <style scoped>
 .base-alert {
   --alert-stripe: var(--alert-border-start-color, var(--color-stroke-default));
+  /* 字級依 Figma Alert 指定，不跟全站 body1 連動 */
+  --alert-title-size: 1.25rem;
+  --alert-text-size: 1rem;
 
   border-radius: var(--foundation-rounded-md);
   color: var(--alert-text-color, var(--color-text-primary));
@@ -79,8 +86,10 @@ onMounted(() => {
   overflow-wrap: anywhere;
 }
 
-.base-alert.v-alert--variant-outlined {
-  border-color: var(--alert-border-color, var(--color-stroke-light));
+/* 四邊外框是依專案需求客製，Vuetify 的 tonal 原本沒有。用 outline 不佔空間，高度與 flat 一致 */
+.base-alert.v-alert--variant-tonal {
+  outline: var(--foundation-border-width-root) solid var(--alert-border-color, var(--color-stroke-light));
+  outline-offset: calc(-1 * var(--foundation-border-width-root));
 }
 
 .base-alert.v-alert--variant-flat {
@@ -88,6 +97,17 @@ onMounted(() => {
 
   color: var(--alert-on-bg-color, var(--color-on-surface));
   background-color: var(--alert-bg-color, var(--color-surface));
+}
+
+.base-alert :deep(.v-alert__content) {
+  display: grid;
+  gap: 0.375rem;
+  font-size: var(--alert-text-size);
+  line-height: 1.5;
+}
+
+.base-alert :deep(.v-alert-title) {
+  font-size: var(--alert-title-size);
 }
 
 .base-alert :deep(.v-alert__border) {

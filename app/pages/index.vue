@@ -4,8 +4,8 @@ useSeoMeta({ title: 'UI Kit' })
 
 <template>
   <main class="home">
-    <h1 class="display1-bold">歡迎來到 UI Kit</h1>
-    <NuxtLink to="/example" class="body2-medium">前往元件展示 →</NuxtLink>
+    <h1 class="showcase-text-title">歡迎來到 UI Kit</h1>
+    <NuxtLink to="/example" class="showcase-text-lead">前往元件展示 →</NuxtLink>
   </main>
 </template>
 

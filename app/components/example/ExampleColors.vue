@@ -4,10 +4,6 @@ import ShowcaseCard from '@/components/example/showcase/ShowcaseCard.vue'
 import ShowcaseSection from '@/components/example/showcase/ShowcaseSection.vue'
 import { useTokenPreview } from '@/composables/useTokenPreview'
 
-/**
- * 語意色：直接從頁面上載入的 CSS 讀出 --color-* 在淺色（:root）與深色（[data-theme=dark_mode]）的定義，
- * 因此載入新的 tokens.css 預覽時，色塊與對應的色盤名稱都會即時更新。
- */
 type Mapping = Record<string, string>
 
 const groups = [
@@ -48,6 +44,7 @@ const groups = [
       'on-background-tertiary',
       'surface',
       'on-surface',
+      'surface-light',
       'surface-variant',
       'on-surface-variant',
     ],
@@ -60,7 +57,7 @@ const dark = ref<Mapping>({})
 function readColorTokens() {
   const nextLight: Mapping = {}
   const nextDark: Mapping = {}
-  const visit = (rules: CSSRuleList) => {
+  function visit(rules: CSSRuleList) {
     for (const rule of Array.from(rules)) {
       if (rule instanceof CSSStyleRule) {
         const target = rule.selectorText === ':root' ? nextLight : /dark_mode/.test(rule.selectorText) ? nextDark : null
@@ -74,12 +71,12 @@ function readColorTokens() {
       }
     }
   }
-  // 依載入順序讀取，後面的（例如「載入 Token」注入的預覽樣式）會覆蓋前面的
+  // 後載入的（Token 預覽）會覆蓋前面的
   for (const sheet of Array.from(document.styleSheets)) {
     try {
       visit(sheet.cssRules)
     } catch {
-      // 跨網域的樣式表無法讀取，略過
+      // 跨網域樣式表無法讀取
     }
   }
   light.value = nextLight
@@ -90,25 +87,23 @@ const { tokensCss } = useTokenPreview()
 onMounted(readColorTokens)
 watch(tokensCss, () => nextTick(readColorTokens))
 
-/** 沿著 var(--color-xxx) 別名找到最終值，避免色塊被目前的主題影響 */
+// 沿著別名找到最終值，色塊才不受目前主題影響
 function resolve(name: string, mode: 'light' | 'dark', depth = 0): string | undefined {
   const value = mode === 'dark' ? (dark.value[name] ?? light.value[name]) : light.value[name]
   const alias = value?.match(/^var\(--color-([\w-]+)\)$/)
   return alias && depth < 5 ? resolve(alias[1]!, mode, depth + 1) : value
 }
 
-/** var(--palette-brand-600) → brand-600；var(--palette-white) → white */
 function paletteLabel(value?: string) {
   if (!value) return '—'
   return value.match(/^var\(--palette-([\w-]+)\)$/)?.[1] ?? value
 }
 
-/** 別名：值只是指向另一個 --color-*（tokens.css 的「舊名稱相容」區），不另外展示 */
+// 只是指向另一個 --color-* 的別名，不另外展示
 const isAlias = (name: string) => /^var\(--color-[\w-]+\)$/.test(light.value[name] ?? '')
 
 const swatchGroups = computed(() => {
   const known = new Set(groups.flatMap((group) => group.names))
-  // 沒有分到任何一組、也不是別名的新顏色，才放進「其他」
   const others = Object.keys(light.value).filter((name) => !known.has(name) && !isAlias(name))
   return [...groups, { title: '其他 Others', names: others }]
     .map((group) => ({
@@ -135,7 +130,7 @@ const swatchGroups = computed(() => {
 <template>
   <ShowcaseSection title="語意色 Theme">
     <template #head>
-      <ul class="color-notes label-regular">
+      <ul class="showcase-notes showcase-text-body">
         <li>色塊左半為淺色模式<ModeBadge mode="L" />、右半為深色模式<ModeBadge mode="D" />；兩者相同時只顯示一色</li>
       </ul>
     </template>
@@ -148,11 +143,11 @@ const swatchGroups = computed(() => {
             <span v-if="!swatch.same" :style="{ backgroundColor: swatch.dark }"></span>
           </div>
           <div class="swatch-caption">
-            <span class="swatch-name body2-medium" :title="`--color-${swatch.name}`">{{ swatch.name }}</span>
-            <span v-if="swatch.same" class="label-regular">{{ swatch.lightLabel }}</span>
+            <span class="swatch-name showcase-text-lead" :title="`--color-${swatch.name}`">{{ swatch.name }}</span>
+            <span v-if="swatch.same" class="showcase-text-body">{{ swatch.lightLabel }}</span>
             <template v-else>
-              <span class="label-regular"> <ModeBadge mode="L" />{{ swatch.lightLabel }} </span>
-              <span class="label-regular"> <ModeBadge mode="D" />{{ swatch.darkLabel }} </span>
+              <span class="showcase-text-body"> <ModeBadge mode="L" />{{ swatch.lightLabel }} </span>
+              <span class="showcase-text-body"> <ModeBadge mode="D" />{{ swatch.darkLabel }} </span>
             </template>
           </div>
         </li>
@@ -162,21 +157,11 @@ const swatchGroups = computed(() => {
 </template>
 
 <style scoped>
-.color-notes {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0;
-  padding-inline-start: 1.25rem;
-  list-style: disc;
-  color: var(--color-text-secondary);
-}
-
-/* 固定一列 4 個，讓 x / on-x / x-container / on-x-container 排在同一列；窄的時候一列 2 個 */
+/* 一列 4 個：x / on-x / x-container / on-x-container 排同一列 */
 .swatches {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.25rem 1rem;
-  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -187,7 +172,6 @@ const swatchGroups = computed(() => {
   }
 }
 
-/* 小手機（對應 preprocess.scss 的 xs-mobile 斷點）：一列 1 個 */
 @media (max-width: 375px) {
   .swatches {
     grid-template-columns: minmax(0, 1fr);
@@ -205,7 +189,7 @@ const swatchGroups = computed(() => {
   display: flex;
   block-size: 3rem;
   overflow: hidden;
-  border: var(--foundation-border-width-root) solid var(--color-stroke-light);
+  border: 1px solid var(--color-stroke-light);
   border-radius: 4px;
 }
 
@@ -219,7 +203,7 @@ const swatchGroups = computed(() => {
   overflow-wrap: anywhere;
 }
 
-.swatch-caption .label-regular {
+.swatch-caption .showcase-text-body {
   color: var(--color-text-secondary);
 }
 

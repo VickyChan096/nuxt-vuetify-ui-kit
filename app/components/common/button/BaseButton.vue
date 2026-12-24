@@ -69,10 +69,17 @@ const isExternalLink = computed(() => props.to?.startsWith('http') ?? false)
   </VBtn>
 </template>
 
-<style scoped>
-.base-button {
+<style scoped lang="scss">
+.base-button:not(.v-btn--stacked):not(.v-btn--block) {
   min-width: 100px;
 }
+.base-button:not(.v-btn--stacked) :deep(.v-btn__content) {
+  @include component-text-style('component-default-medium');
+}
+.base-button.v-btn--stacked :deep(.v-btn__content) {
+  @include component-text-style('component-small-medium');
+}
+/* BaseButton 高度客製，與表單輸入元件一致，並排時可以對齊 */
 .base-button.v-btn--density-default:not(.v-btn--stacked) {
   height: var(--component-Common-control-height-default);
 }
