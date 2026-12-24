@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BaseButton from '@/components/common/button/BaseButton.vue'
 import { useTokenPreview } from '@/composables/useTokenPreview'
 
 const { tokensCss, themeFile, error, loadFiles, reset, restore, onStorage } = useTokenPreview()
@@ -20,6 +21,12 @@ const slots = computed(() => [
     pick: () => themeInput.value?.click(),
   },
 ])
+// 關閉動畫結束後才清空訊息，避免視窗在淡出時縮成空框
+const isErrorOpen = ref(false)
+watch(error, (message) => {
+  if (message) isErrorOpen.value = true
+})
+const errorTitleId = useId()
 const isDragging = ref(false)
 let dragDepth = 0
 
@@ -124,7 +131,15 @@ onBeforeUnmount(() => {
       @change="onPick"
     />
 
-    <p v-if="error" class="token-error showcase-text-body-medium" role="alert">{{ error }}</p>
+    <VDialog v-model="isErrorOpen" max-width="40rem" scrollable @after-leave="error = ''">
+      <VCard role="alertdialog" :aria-labelledby="errorTitleId" aria-modal="true">
+        <VCardTitle :id="errorTitleId" class="showcase-text-subtitle">無法套用預覽</VCardTitle>
+        <VCardText class="token-error showcase-text-body">{{ error }}</VCardText>
+        <VCardActions>
+          <BaseButton text="關閉" @click="isErrorOpen = false" />
+        </VCardActions>
+      </VCard>
+    </VDialog>
 
     <Teleport to="body">
       <div v-if="isDragging" class="drop-overlay" aria-hidden="true">
@@ -178,11 +193,8 @@ onBeforeUnmount(() => {
 }
 
 .token-error {
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  color: var(--color-on-error, #fff);
-  background-color: var(--color-error);
   white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .drop-overlay {

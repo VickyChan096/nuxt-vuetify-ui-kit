@@ -502,7 +502,7 @@ function clear() {
             class="field-icon-button"
             @click="openCalendar"
           >
-            <VIcon icon="mdi:calendar-month" size="1.25em" aria-hidden="true" />
+            <VIcon icon="mdi:calendar-month" aria-hidden="true" />
           </button>
         </template>
       </VTextField>

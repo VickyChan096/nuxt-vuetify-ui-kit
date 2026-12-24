@@ -1,46 +1,37 @@
 <script lang="ts" setup>
 import BaseInput from '@/components/common/input/BaseInput.vue'
 
-defineOptions({ inheritAttrs: false })
-
-const emit = defineEmits<{
-  (e: 'update:modelValue', value: string): void
-}>()
-const props = withDefaults(
+withDefaults(
   defineProps<{
-    modelValue?: string | null
     label?: string
+    autocomplete?: 'current-password' | 'new-password'
     errorMessages?: string | null
-    hideDetails?: boolean
   }>(),
   {
-    modelValue: '',
     label: '密碼',
+    autocomplete: 'current-password',
     errorMessages: undefined,
-    hideDetails: false,
   }
 )
 
-const isHidden = ref(true)
+const model = defineModel<string>({ default: '' })
 
-const inputProps = computed(() => ({
-  modelValue: props.modelValue,
-  label: props.label,
-  errorMessages: props.errorMessages,
-  hideDetails: props.hideDetails,
-  appendInnerIcon: isHidden.value ? 'mdi:eye-off' : 'mdi:eye',
-  appendInnerIconLabel: isHidden.value ? '顯示密碼' : '隱藏密碼',
-  type: isHidden.value ? ('password' as const) : ('text' as const),
-  maxlength: 16,
-  required: true,
-}))
+const isHidden = ref(true)
 </script>
 
 <template>
   <BaseInput
-    v-bind="{ ...inputProps, ...$attrs }"
-    @toggle-append-inner="isHidden = !isHidden"
-    @update:model-value="emit('update:modelValue', String($event ?? ''))"
+    :model-value="model"
+    :label="label"
+    :autocomplete="autocomplete"
+    :type="isHidden ? 'password' : 'text'"
+    :append-inner-icon="isHidden ? 'mdi:eye-off' : 'mdi:eye'"
+    :append-inner-icon-label="isHidden ? '顯示密碼' : '隱藏密碼'"
+    :maxlength="16"
+    required
+    :error-messages="errorMessages"
+    @click:append-inner="isHidden = !isHidden"
+    @update:model-value="model = String($event ?? '')"
   >
     <template v-if="$slots.default" #default>
       <slot />

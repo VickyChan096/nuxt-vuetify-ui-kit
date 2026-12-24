@@ -74,6 +74,7 @@ $background-color: var(--color-surface-variant);
   padding: 8px 12px;
   width: max-content;
   max-width: 300px;
+  overflow-wrap: anywhere;
   color: var(--color-on-surface-variant);
   background-color: $background-color;
   border-radius: var(--foundation-rounded-md);

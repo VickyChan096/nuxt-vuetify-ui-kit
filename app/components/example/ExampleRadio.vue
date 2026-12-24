@@ -49,7 +49,6 @@ const labelProps = computed(() => ({
 }))
 
 // 驗證由頁面負責，錯誤用 error-messages 傳入
-const [checkRequired] = isRequired()
 const errors = ref<Record<string, string | undefined>>({})
 
 const cellProps = (row: string, layout: string) => ({
@@ -65,7 +64,7 @@ function validate() {
   const keys = layouts.map((layout) => `required-${layout}`)
   errors.value = Object.fromEntries(
     keys.map((key) => {
-      const result = checkRequired?.(matrix[key])
+      const result = isRequired(matrix[key])
       return [key, typeof result === 'string' ? result : undefined]
     })
   )

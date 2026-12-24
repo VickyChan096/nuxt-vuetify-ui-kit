@@ -1,10 +1,11 @@
 <script setup lang="ts">
+import projectTokensCss from '@/assets/css/tokens.css?raw'
 import ModeBadge from '@/components/example/ModeBadge.vue'
 import ShowcaseCard from '@/components/example/showcase/ShowcaseCard.vue'
 import ShowcaseSection from '@/components/example/showcase/ShowcaseSection.vue'
 import { useTokenPreview } from '@/composables/useTokenPreview'
 
-type Mapping = Record<string, string>
+type ColorValues = Record<string, string>
 
 const groups = [
   {
@@ -51,80 +52,37 @@ const groups = [
   },
 ]
 
-const light = ref<Mapping>({})
-const dark = ref<Mapping>({})
-
-function readColorTokens() {
-  const nextLight: Mapping = {}
-  const nextDark: Mapping = {}
-  function visit(rules: CSSRuleList) {
-    for (const rule of Array.from(rules)) {
-      if (rule instanceof CSSStyleRule) {
-        const target = rule.selectorText === ':root' ? nextLight : /dark_mode/.test(rule.selectorText) ? nextDark : null
-        if (!target) continue
-        for (const prop of Array.from(rule.style)) {
-          if (prop.startsWith('--color-'))
-            target[prop.slice('--color-'.length)] = rule.style.getPropertyValue(prop).trim()
-        }
-      } else if ('cssRules' in rule) {
-        visit((rule as CSSGroupingRule).cssRules)
-      }
-    }
-  }
-  // 後載入的（Token 預覽）會覆蓋前面的
-  for (const sheet of Array.from(document.styleSheets)) {
-    try {
-      visit(sheet.cssRules)
-    } catch {
-      // 跨網域樣式表無法讀取
-    }
-  }
-  light.value = nextLight
-  dark.value = nextDark
-}
-
 const { tokensCss } = useTokenPreview()
-onMounted(readColorTokens)
-watch(tokensCss, () => nextTick(readColorTokens))
 
-// 沿著別名找到最終值，色塊才不受目前主題影響
-function resolve(name: string, mode: 'light' | 'dark', depth = 0): string | undefined {
-  const value = mode === 'dark' ? (dark.value[name] ?? light.value[name]) : light.value[name]
-  const alias = value?.match(/^var\(--color-([\w-]+)\)$/)
-  return alias && depth < 5 ? resolve(alias[1]!, mode, depth + 1) : value
+function readColors(css: string, block: RegExp): ColorValues {
+  const body = css.match(block)?.[1] ?? ''
+  return Object.fromEntries(
+    [...body.matchAll(/--color-([\w-]+)\s*:\s*([^;]+);/g)].map(([, name = '', value = '']) => [name, value.trim()])
+  )
 }
 
-function paletteLabel(value?: string) {
-  if (!value) return '—'
-  return value.match(/^var\(--palette-([\w-]+)\)$/)?.[1] ?? value
+function paletteLabel(value = '') {
+  return value.match(/^var\(--palette-([\w-]+)\)$/)?.[1] ?? (value || '—')
 }
 
-// 只是指向另一個 --color-* 的別名，不另外展示
-const isAlias = (name: string) => /^var\(--color-[\w-]+\)$/.test(light.value[name] ?? '')
-
-const swatchGroups = computed(() => {
-  const known = new Set(groups.flatMap((group) => group.names))
-  const others = Object.keys(light.value).filter((name) => !known.has(name) && !isAlias(name))
-  return [...groups, { title: '其他 Others', names: others }]
-    .map((group) => ({
-      title: group.title,
-      swatches: group.names
-        .filter((name) => name in light.value)
-        .map((name) => {
-          const lightValue = resolve(name, 'light')
-          const darkValue = resolve(name, 'dark')
-          return {
-            name,
-            light: lightValue,
-            dark: darkValue,
-            same: lightValue === darkValue,
-            lightLabel: paletteLabel(lightValue),
-            darkLabel: paletteLabel(darkValue),
-          }
-        }),
-    }))
-    .filter((group) => group.swatches.length)
+const colors = computed(() => {
+  const css = (tokensCss.value?.text ?? projectTokensCss).replace(/\/\*[\s\S]*?\*\//g, '')
+  return {
+    light: readColors(css, /:root\s*\{([^}]*)\}/),
+    dark: readColors(css, /\[data-theme=['"]?dark_mode['"]?\]\s*\{([^}]*)\}/),
+  }
 })
+
+const swatchGroups = computed(() =>
+  groups.map((group) => ({
+    title: group.title,
+    swatches: group.names.map((name) => {
+      const light = colors.value.light[name]
+      const dark = colors.value.dark[name] ?? light
+      return { name, light, dark, same: light === dark, lightLabel: paletteLabel(light), darkLabel: paletteLabel(dark) }
+    }),
+  }))
+)
 </script>
 
 <template>
@@ -157,7 +115,6 @@ const swatchGroups = computed(() => {
 </template>
 
 <style scoped>
-/* 一列 4 個：x / on-x / x-container / on-x-container 排同一列 */
 .swatches {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
