@@ -10,6 +10,7 @@ export default defineNuxtConfig({
     // GitHub Pages 網址帶 repo 名稱，由部署 workflow 傳入；本機開發維持 '/'
     baseURL: process.env.PAGES_BASE_URL || '/',
     head: {
+      htmlAttrs: { lang: 'zh-Hant-TW' },
       style: [
         {
           // 先宣告 Vuetify 的 CSS layer 順序。若元件 CSS（如 VBtn.css）比 vuetify/styles 早載入，
@@ -23,6 +24,21 @@ export default defineNuxtConfig({
   },
   vite: {
     plugins: [vuetify({ autoImport: true })],
+    css: {
+      preprocessorOptions: {
+        scss: {
+          // 每個 SCSS 樣式區塊都自動載入 preprocess（text-style、breakpoint 等 mixin），元件不用自己寫 @use
+          additionalData: '@use "@/assets/scss/preprocess.scss" as *;',
+        },
+      },
+    },
+  },
+  fonts: {
+    // 英文用 Roboto、中文用 Noto Sans TC；明確列出才會兩個都下載（只靠 CSS 偵測時，排第二的字型不會載入）
+    families: [
+      { name: 'Roboto', weights: [400, 500, 700], global: true },
+      { name: 'Noto Sans TC', weights: [400, 500, 700], global: true },
+    ],
   },
   icon: {
     serverBundle: { collections: ['mdi'] },

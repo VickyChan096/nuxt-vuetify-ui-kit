@@ -6,7 +6,6 @@ const { tokensCss, themeFile, error, loadFiles, reset, restore, onStorage } = us
 const cssInput = useTemplateRef('cssInput')
 const themeInput = useTemplateRef('themeInput')
 
-// 兩個上傳槽：各自只接受對應的檔案
 const slots = computed(() => [
   {
     kind: 'css' as const,
@@ -95,8 +94,9 @@ onBeforeUnmount(() => {
       <VBtn
         v-if="slot.file"
         icon="mdi:close"
-        size="small"
+        size="x-small"
         variant="text"
+        class="token-slot-reset"
         :aria-label="`移除 ${slot.label} 預覽`"
         :title="`移除 ${slot.label} 預覽`"
         @click="reset(slot.kind)"
@@ -107,6 +107,7 @@ onBeforeUnmount(() => {
       ref="cssInput"
       type="file"
       accept=".css,text/css"
+      aria-label="上傳 tokens.css"
       class="sr-only"
       tabindex="-1"
       aria-hidden="true"
@@ -116,19 +117,20 @@ onBeforeUnmount(() => {
       ref="themeInput"
       type="file"
       accept=".json,application/json"
+      aria-label="上傳 vuetify.theme.json"
       class="sr-only"
       tabindex="-1"
       aria-hidden="true"
       @change="onPick"
     />
 
-    <p v-if="error" class="token-error label-medium" role="alert">{{ error }}</p>
+    <p v-if="error" class="token-error showcase-text-body-medium" role="alert">{{ error }}</p>
 
     <Teleport to="body">
       <div v-if="isDragging" class="drop-overlay" aria-hidden="true">
-        <div class="drop-box subtitle2-bold">
+        <div class="drop-box showcase-text-subtitle">
           放開以預覽
-          <span class="label-medium">tokens.css / vuetify.theme.json</span>
+          <span class="showcase-text-body-medium">tokens.css / vuetify.theme.json</span>
         </div>
       </div>
     </Teleport>
@@ -160,6 +162,11 @@ onBeforeUnmount(() => {
   text-transform: none;
 }
 
+/* ✕ 比上傳按鈕矮，出現時不會撐高整列 */
+.token-slot-reset {
+  flex: none;
+}
+
 .token-slot-btn :deep(.v-btn__content) {
   min-inline-size: 0;
 }
@@ -171,9 +178,8 @@ onBeforeUnmount(() => {
 }
 
 .token-error {
-  margin: 0;
   padding: 0.5rem 0.75rem;
-  border-radius: var(--foundation-rounded-md);
+  border-radius: 6px;
   color: var(--color-on-error, #fff);
   background-color: var(--color-error);
   white-space: pre-line;
@@ -197,7 +203,7 @@ onBeforeUnmount(() => {
   width: min(100%, 28rem);
   padding: 3rem 1.5rem;
   border: 2px dashed var(--color-primary-emphasis);
-  border-radius: var(--foundation-rounded-xl);
+  border-radius: 16px;
   color: var(--color-primary-emphasis);
   background-color: var(--color-surface);
   text-align: center;

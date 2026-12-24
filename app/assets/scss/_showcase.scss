@@ -1,0 +1,75 @@
+@use 'preprocess' as tokens;
+
+@mixin showcase-text($size, $line-height, $weight: 400) {
+  font-family: var(--foundation-font-family-sans);
+  font-size: $size;
+  font-weight: $weight;
+  line-height: $line-height;
+  letter-spacing: normal;
+}
+
+.showcase-text-title {
+  @include showcase-text(2rem, 2.75rem, 500);
+}
+
+.showcase-text-subtitle {
+  @include showcase-text(1.25rem, 1.75rem);
+}
+
+.showcase-text-lead {
+  @include showcase-text(1.125rem, 1.75rem, 500);
+}
+
+.showcase-text-body {
+  @include showcase-text(1rem, 1.5);
+}
+
+.showcase-text-body-medium {
+  @include showcase-text(1rem, 1.5, 500);
+}
+
+.showcase-text-caption {
+  @include showcase-text(0.875rem, 1.5);
+}
+
+.showcase-demo {
+  @include tokens.text-style('body-default');
+}
+
+.showcase-notes {
+  display: grid;
+  gap: 0.25rem;
+  padding-inline-start: 1.25rem;
+  list-style: disc;
+  color: var(--color-text-secondary);
+}
+
+.contents-form {
+  display: contents;
+}
+
+.column-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.matrix-cell--validate {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+/* 標籤在上方時，按鈕下移一個標籤列高，與欄位上緣對齊（跟著 tokens） */
+.matrix-cell--label-top > .base-button {
+  margin-block-start: calc(
+    var(--text-style-component-default-regular-font-size) * var(--text-style-component-default-regular-line-height) +
+      var(--component-Common-details-padding-top)
+  );
+}
+
+.align-demo {
+  display: grid;
+  gap: 1rem;
+  min-inline-size: min(20rem, 100cqi - 2.5rem);
+}

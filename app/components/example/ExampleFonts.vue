@@ -5,32 +5,87 @@ import ShowcaseControlRow from '@/components/example/showcase/ShowcaseControlRow
 import ShowcaseSection from '@/components/example/showcase/ShowcaseSection.vue'
 import { useTokenPreview } from '@/composables/useTokenPreview'
 
-const sizes = ['display1', 'display2', 'head1', 'head2', 'subtitle1', 'subtitle2', 'body1', 'body2', 'label']
-const weights = ['regular', 'medium', 'bold']
+type TextStyle = { fontSize: string; lineHeight: string; letterSpacing: string }
+
 const sample = '字體 Aa 0123'
 const preview = ref(sample)
+// heading、body 的字重與字級分開，每個字級都列出三種字重
+const weights = ['regular', 'medium', 'bold'] as const
+const weightValues = ref<Record<string, string>>({})
 
-// 與 preprocess.scss 的 typography mixin 一致：display 系列用 display 行高，其餘用 default
-const lineHeightToken = (size: string) => (size.startsWith('display') ? 'display' : 'default')
-// letter-spacing 目前寫死在 preprocess.scss 的 typography mixin，修改時兩邊要一起改
-const letterSpacing = '0.02em'
-
-// 即時讀取 CSS 變數，載入新的 tokens.css 預覽時也會跟著更新
-const { tokensCss } = useTokenPreview()
-const tokenValues = ref({ fontFamily: '', display: '', default: '' })
-const fontSizes = ref<Record<string, string>>({})
+// 從樣式表讀出 --text-style-*，tokens 新增字級時自動多一列
+const fontFamily = ref('')
+const styles = ref<Record<string, TextStyle>>({})
+// 只列 heading、body；component 系列不列出
+const groupOrder = ['heading', 'body']
+const groupIndex = (name: string) => groupOrder.indexOf(name.split('-')[0] ?? '')
+// 每組內依字級由大到小排列，不受 tokens 裡的順序影響
+const toPx = (value = '') => parseFloat(value) * (value.endsWith('rem') ? 16 : 1) || 0
+const names = computed(() =>
+  Object.keys(styles.value)
+    .filter((name) => groupIndex(name) !== -1)
+    .sort((a, b) => groupIndex(a) - groupIndex(b) || toPx(styles.value[b]?.fontSize) - toPx(styles.value[a]?.fontSize))
+)
 
 function readTokens() {
-  const style = getComputedStyle(document.documentElement)
-  const read = (name: string) => style.getPropertyValue(name).trim()
-  tokenValues.value = {
-    fontFamily: read('--typography-font-family-sans'),
-    display: read('--typography-line-height-display'),
-    default: read('--typography-line-height-default'),
+  const values: Record<string, string> = {}
+  function visit(rules: CSSRuleList) {
+    for (const rule of Array.from(rules)) {
+      if (rule instanceof CSSStyleRule) {
+        if (rule.selectorText !== ':root') continue
+        for (const prop of Array.from(rule.style)) {
+          if (prop.startsWith('--text-style-')) values[prop] = rule.style.getPropertyValue(prop).trim()
+        }
+      } else if ('cssRules' in rule) {
+        visit((rule as CSSGroupingRule).cssRules)
+      }
+    }
   }
-  fontSizes.value = Object.fromEntries(sizes.map((size) => [size, read(`--typography-font-size-${size}`)]))
+  // 後載入的（Token 預覽）會覆蓋前面的
+  for (const sheet of Array.from(document.styleSheets)) {
+    try {
+      visit(sheet.cssRules)
+    } catch {
+      // 跨網域樣式表無法讀取
+    }
+  }
+
+  const next: Record<string, TextStyle> = {}
+  for (const prop of Object.keys(values)) {
+    const name = prop.match(/^--text-style-(.+)-font-size$/)?.[1]
+    if (!name) continue
+    const read = (key: string) => values[`--text-style-${name}-${key}`] ?? ''
+    next[name] = {
+      fontSize: read('font-size'),
+      lineHeight: read('line-height'),
+      letterSpacing: read('letter-spacing'),
+    }
+  }
+  const root = getComputedStyle(document.documentElement)
+  // 字體清單裡有 var()，改讀計算後的值
+  fontFamily.value = root.getPropertyValue('--foundation-font-family-sans').trim()
+  weightValues.value = Object.fromEntries(
+    weights.map((weight) => [weight, root.getPropertyValue(`--foundation-font-weight-${weight}`).trim()])
+  )
+  styles.value = next
 }
 
+function specimenStyle(name: string, weight: string) {
+  const style: Record<string, string> = {
+    fontSize: `var(--text-style-${name}-font-size)`,
+    fontWeight: `var(--foundation-font-weight-${weight})`,
+    lineHeight: `var(--text-style-${name}-line-height)`,
+  }
+  if (styles.value[name]?.letterSpacing) style.letterSpacing = `var(--text-style-${name}-letter-spacing)`
+  return style
+}
+
+function withPx(value: string) {
+  const rem = value.match(/^([\d.]+)rem$/)?.[1]
+  return rem ? `${value}（${Number(rem) * 16}px）` : value
+}
+
+const { tokensCss } = useTokenPreview()
 onMounted(readTokens)
 watch(tokensCss, () => nextTick(readTokens))
 </script>
@@ -38,43 +93,48 @@ watch(tokensCss, () => nextTick(readTokens))
 <template>
   <ShowcaseSection title="字級 Typography">
     <template #head>
-      <ul class="font-notes label-regular">
-        <li>font-family：{{ tokenValues.fontFamily || '—' }}</li>
-        <li>letter-spacing：{{ letterSpacing }}</li>
+      <ul class="showcase-notes showcase-text-body">
+        <li>font-family：{{ fontFamily || '—' }}</li>
+        <li>字級 class 名稱與 token 相同，例如 <code>.body-default</code>；預設字重為 regular</li>
+        <li>
+          字重另外加
+          class：<code>.text-weight-regular</code>、<code>.text-weight-medium</code>、<code>.text-weight-bold</code>，例如
+          <code>class="heading-large text-weight-medium"</code>
+        </li>
+        <li>SCSS 用 <code>@include text-style('heading-large', 'medium')</code>，第二個參數是字重，預設 regular</li>
       </ul>
     </template>
 
-    <ShowcaseCard title="字級 / 字重" :rows="sizes" :columns="weights" span="full">
+    <ShowcaseCard title="字級 Text style" :rows="names" :columns="weights" span="full">
       <template #controls>
-        <ShowcaseControlRow label="預覽文字">
+        <ShowcaseControlRow label="Preview">
           <div class="preview-input">
-            <BaseInput v-model="preview" label="預覽文字" invisible-label :placeholder="sample" clearable />
+            <BaseInput v-model="preview" label="預覽文字" :placeholder="sample" invisible-label clearable />
           </div>
         </ShowcaseControlRow>
       </template>
       <template #row="{ row }">
         <span class="row-name">{{ row }}</span>
-        <span class="row-meta label-regular">line-height: {{ tokenValues[lineHeightToken(row)] || '—' }}</span>
-        <span class="row-meta label-regular">font-size: {{ fontSizes[row] || '—' }}</span>
+        <span class="row-meta showcase-text-caption">font-size: {{ withPx(styles[row]?.fontSize ?? '') }}</span>
+        <span class="row-meta showcase-text-caption">line-height: {{ styles[row]?.lineHeight }}</span>
+        <span v-if="styles[row]?.letterSpacing" class="row-meta showcase-text-caption">
+          letter-spacing: {{ styles[row]?.letterSpacing }}
+        </span>
+      </template>
+      <template #column="{ column }">
+        <span class="row-name">{{ column }}</span>
+        <span class="row-meta showcase-text-caption">font-weight: {{ weightValues[column] }}</span>
       </template>
       <template #cell="{ row, column }">
-        <p :class="`${row}-${column}`" :title="`.${row}-${column}`" class="specimen">{{ preview || sample }}</p>
+        <p :style="specimenStyle(row, column)" :title="`.${row} .text-weight-${column}`" class="specimen">
+          {{ preview || sample }}
+        </p>
       </template>
     </ShowcaseCard>
   </ShowcaseSection>
 </template>
 
 <style scoped>
-.font-notes {
-  display: grid;
-  gap: 0.25rem;
-  margin: 0;
-  padding-inline-start: 1.25rem;
-  list-style: disc;
-  color: var(--color-text-secondary);
-}
-
-/* 控制區是 flex 排列，讓輸入框撐滿整列 */
 .preview-input {
   flex: 1 1 100%;
 }
@@ -84,13 +144,19 @@ watch(tokensCss, () => nextTick(readTokens))
   display: block;
 }
 
+/* 名稱和 token 一致，不套大寫開頭 */
+.row-name,
+.row-meta {
+  text-transform: none;
+}
+
 .row-meta {
   margin-block-start: 0.125rem;
   color: var(--color-text-placeholder, var(--color-text-secondary));
 }
 
 .specimen {
-  margin: 0;
+  font-family: var(--foundation-font-family-sans);
   overflow-wrap: anywhere;
 }
 </style>

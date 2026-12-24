@@ -4,7 +4,6 @@ import ShowcaseCard from '@/components/example/showcase/ShowcaseCard.vue'
 import ShowcaseSection from '@/components/example/showcase/ShowcaseSection.vue'
 import { progressColors } from '@/types/common/progress/ProgressColor'
 
-// 列：圓形、線性，依列索引對應 BaseProgress 的 type
 const typeRows = ['圓形', '線性'] as const
 const types = ['circular', 'linear'] as const
 const value = ref(60)
@@ -15,7 +14,7 @@ const loading = ref(false)
   <ShowcaseSection title="載入與進度 Progress" description="圓形、線性進度與 Spinner；可調整進度或切換為不定進度。">
     <ShowcaseCard title="控制 Controls">
       <div class="progress-controls">
-        <label class="label-medium">
+        <label class="showcase-text-body-medium">
           進度 {{ value }}%
           <input v-model.number="value" type="range" min="0" max="100" />
         </label>
@@ -66,7 +65,7 @@ const loading = ref(false)
   min-inline-size: 10rem;
   min-block-size: 3rem;
   padding: 0.5rem 0.75rem;
-  border-radius: var(--foundation-rounded-md);
+  border-radius: 6px;
 }
 
 .progress-cell--dark {

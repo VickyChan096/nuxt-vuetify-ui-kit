@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useTheme } from 'vuetify'
+import { useDisplay, useTheme } from 'vuetify'
 import ExampleAlerts from '@/components/example/ExampleAlerts.vue'
 import ExampleButtons from '@/components/example/ExampleButtons.vue'
 import ExampleCheckbox from '@/components/example/ExampleCheckbox.vue'
@@ -16,20 +16,13 @@ import ExampleSwitches from '@/components/example/ExampleSwitches.vue'
 import ExampleTextarea from '@/components/example/ExampleTextarea.vue'
 import TokenPreviewControl from '@/components/example/TokenPreviewControl.vue'
 
-const theme = useTheme()
-const isDark = computed(() => theme.name.value === 'dark_mode')
-const route = useRoute()
-const storyPanel = useTemplateRef('storyPanel')
-const isMounted = ref(false)
-onMounted(() => {
-  isMounted.value = true
-})
-
-const defaultStory = { id: 'font', label: '字體', icon: 'mdi:format-font', component: ExampleFonts }
 const storyGroups = [
   {
     label: '基礎樣式',
-    stories: [defaultStory, { id: 'color', label: '色彩', icon: 'mdi:palette-outline', component: ExampleColors }],
+    stories: [
+      { id: 'font', label: '字體', icon: 'mdi:format-font', component: ExampleFonts },
+      { id: 'color', label: '色彩', icon: 'mdi:palette-outline', component: ExampleColors },
+    ],
   },
   {
     label: '元件',
@@ -49,15 +42,19 @@ const storyGroups = [
     ],
   },
 ]
-
 const stories = storyGroups.flatMap((group) => group.stories)
-const activeStory = computed(() => {
-  const storyId = isMounted.value && route.hash ? route.hash.slice(1) : route.query.story
-  return stories.find((story) => story.id === storyId) ?? defaultStory
-})
+const enabledStoryIds = ['font', 'color', 'button', 'input']
+const isEnabled = (id: string) => enabledStoryIds.includes(id)
+const enabledStories = stories.filter((story) => isEnabled(story.id))
 
-// 平板以下（< 1280px，對應 preprocess.scss 的 laptop 斷點）：側欄改為覆蓋在內容上的抽屜
+const route = useRoute()
+const theme = useTheme()
+const { lgAndUp } = useDisplay()
+const storyPanel = useTemplateRef('storyPanel')
 const navOpen = ref(false)
+
+const isDark = computed(() => theme.name.value === 'dark_mode')
+const activeStory = computed(() => enabledStories.find((story) => story.id === route.query.story) ?? enabledStories[0]!)
 
 function openNav() {
   navOpen.value = true
@@ -70,16 +67,9 @@ function closeNav(returnFocus = false) {
   if (returnFocus) nextTick(() => document.getElementById('nav-toggle')?.focus())
 }
 
-// 視窗放大回桌機版時收起抽屜，避免縮回來時又自己打開
-let desktopQuery: MediaQueryList | undefined
-const onBreakpointChange = (event: MediaQueryListEvent) => {
-  if (event.matches) closeNav()
-}
-onMounted(() => {
-  desktopQuery = window.matchMedia('(min-width: 1280px)')
-  desktopQuery.addEventListener('change', onBreakpointChange)
+watch(lgAndUp, (isDesktop) => {
+  if (isDesktop) closeNav()
 })
-onBeforeUnmount(() => desktopQuery?.removeEventListener('change', onBreakpointChange))
 
 watch(
   () => activeStory.value.id,
@@ -94,8 +84,7 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
 </script>
 
 <template>
-  <main class="example" @keydown.esc="closeNav(true)">
-    <!-- 平板以下才顯示：開啟側欄的按鈕 + 目前頁面名稱 -->
+  <main class="example showcase-text-body" @keydown.esc="closeNav(true)">
     <div class="compact-bar">
       <VBtn
         id="nav-toggle"
@@ -107,7 +96,7 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
         :aria-expanded="navOpen"
         @click="openNav"
       />
-      <span class="compact-title subtitle2-bold">
+      <span class="compact-title showcase-text-subtitle">
         <Icon :name="activeStory.icon" class="story-icon" aria-hidden="true" />
         {{ activeStory.label }}
       </span>
@@ -127,20 +116,33 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
       />
       <NuxtLink to="/" class="brand" title="回到 UI Kit 首頁">
         <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
-        <h1 class="subtitle2-bold">UI Kit</h1>
+        <h1 class="showcase-text-subtitle">UI Kit</h1>
       </NuxtLink>
 
       <nav aria-label="元件目錄" class="story-nav">
         <section v-for="group in storyGroups" :key="group.label" class="story-group">
-          <h2 class="label-bold">{{ group.label }}</h2>
+          <h2 class="showcase-text-body-medium">{{ group.label }}</h2>
           <ul>
             <li v-for="story in group.stories" :key="story.id">
-              <NuxtLink v-slot="{ href, navigate }" :to="{ path: '/example', query: { story: story.id } }" custom>
+              <span
+                v-if="!isEnabled(story.id)"
+                class="story-link story-link--disabled showcase-text-lead"
+                aria-disabled="true"
+              >
+                <Icon :name="story.icon" class="story-icon" aria-hidden="true" />
+                {{ story.label }}
+              </span>
+              <NuxtLink
+                v-else
+                v-slot="{ href, navigate }"
+                :to="{ path: '/example', query: { story: story.id } }"
+                custom
+              >
                 <a
                   :href="href ?? undefined"
                   :aria-current="story.id === activeStory.id ? 'page' : undefined"
                   :class="{ active: story.id === activeStory.id }"
-                  class="story-link body2-medium"
+                  class="story-link showcase-text-lead"
                   @click="navigate"
                 >
                   <Icon :name="story.icon" class="story-icon" aria-hidden="true" />
@@ -174,10 +176,6 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
 </template>
 
 <style scoped>
-/*
- * 版面：左側欄 + 右側內容，各自捲動
- * .example 用 position: fixed 鎖在視窗內，整頁（html/body）不會捲動。
- */
 .example {
   position: fixed;
   inset: 0;
@@ -187,9 +185,6 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
   color: var(--color-text-primary);
   background-color: var(--color-background-secondary);
 }
-
-/* ── 左側欄：品牌 / 目錄（可捲動）/ 底部操作 ── */
-/* 平板以下才用到的元素，桌機隱藏 */
 .compact-bar,
 .nav-scrim,
 .nav-close {
@@ -201,7 +196,7 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   min-block-size: 0;
-  border-inline-end: var(--foundation-border-width-root) solid var(--color-stroke-light);
+  border-inline-end: 1px solid var(--color-stroke-light);
   background-color: var(--color-surface);
 }
 
@@ -212,10 +207,6 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
   padding: 1.75rem 1rem 1.25rem;
   color: var(--color-text-primary);
   text-decoration: none;
-}
-
-.brand h1 {
-  margin: 0;
 }
 
 .brand-mark {
@@ -264,7 +255,7 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
   align-items: center;
   gap: 0.75rem;
   padding: 0.625rem 0.75rem;
-  border-radius: var(--foundation-rounded-lg, 0.75rem);
+  border-radius: 12px;
   color: var(--color-text-secondary);
   text-decoration: none;
   transition:
@@ -272,23 +263,27 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
     color 0.15s;
 }
 
-.story-icon {
-  flex: none;
-  font-size: 1.25rem;
-}
-
 .story-link:hover {
   color: var(--color-text-primary);
   background-color: var(--component-Common-hovered);
 }
 
+.story-link--disabled {
+  color: var(--color-text-placeholder);
+  cursor: not-allowed;
+}
+
+.story-link--disabled:hover {
+  color: var(--color-text-placeholder);
+  background-color: transparent;
+}
+
 .story-link.active {
   color: var(--color-text-primary);
-  font-weight: var(--typography-font-weight-bold);
+  font-weight: 500;
   background-color: var(--color-background-secondary);
 }
 
-/* 目前頁：側欄左緣的強調線 */
 .story-link.active::before {
   content: '';
   position: absolute;
@@ -300,15 +295,18 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
   background-color: var(--color-primary-emphasis);
 }
 
+.story-icon {
+  flex: none;
+  font-size: 1.25rem;
+}
+
 .sidebar-footer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   padding: 1rem;
-  border-block-start: var(--foundation-border-width-root) solid var(--color-stroke-light);
+  border-block-start: 1px solid var(--color-stroke-light);
 }
-
-/* ── 右側內容 ── */
 .story-panel {
   min-block-size: 0;
   min-inline-size: 0;
@@ -317,24 +315,17 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
   overscroll-behavior: contain;
 }
 
+.brand:focus-visible,
+.story-link:focus-visible,
 .story-panel:focus-visible {
   outline: var(--focus-visible);
   outline-offset: -2px;
 }
 
-.brand:focus-visible,
-.story-link:focus-visible {
-  outline: var(--focus-visible);
-  outline-offset: -2px;
-}
-
-/* 各範例自己用 ShowcaseSection / ShowcaseCard 呈現卡片，這裡只控制寬度 */
 .story-preview {
   max-width: 80rem;
   margin-inline: auto;
 }
-
-/* ── 平板以下（< 1280px）：側欄改為覆蓋在內容上、可展開收合的抽屜 ── */
 @media (max-width: 1279px) {
   .example {
     grid-template-columns: minmax(0, 1fr);
@@ -345,16 +336,12 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    /* 疊在內容上方，搭配下方 .story-panel 的負 margin */
     position: relative;
     z-index: 1;
     padding: 0.5rem 1rem 0.5rem 0.5rem;
-    border-block-end: var(--foundation-border-width-root) solid var(--color-stroke-light);
+    border-block-end: 1px solid var(--color-stroke-light);
     background-color: var(--color-surface);
   }
-
-  /* 往上延伸 2px 墊在頂部列底下：畫面比例不是整數（例如 DevTools 模擬裝置）時，
-     兩者交界落在半個像素，沒有重疊的話底線會兩側粗、中間細 */
   .story-panel {
     margin-block-start: -2px;
   }
@@ -372,7 +359,6 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
     z-index: 1010;
     inline-size: min(18rem, 85vw);
     box-shadow: 0 0 2rem rgb(0 0 0 / 20%);
-    /* 收合時移出畫面，visibility: hidden 讓裡面的連結無法被 Tab 選到 */
     transform: translateX(-100%);
     visibility: hidden;
     transition:
@@ -411,7 +397,6 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
 </style>
 
 <style>
-/* 深色模式的 surface 與 background-secondary 同色，頁面底色改用更深的 background，卡片才分得出來 */
 html[data-theme='dark_mode'] .example {
   background-color: var(--color-background);
 }

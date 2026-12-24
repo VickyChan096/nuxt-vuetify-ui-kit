@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import FieldControl from '@/components/common/form/FieldControl.vue'
+import FieldLabel from '@/components/common/form/FieldLabel.vue'
 import FieldWrap from '@/components/common/form/FieldWrap.vue'
-import BaseLabel from '@/components/common/form/BaseLabel.vue'
 import BaseRadio from '@/components/common/radio/BaseRadio.vue'
-import InfoTooltip from '@/components/common/tooltip/InfoTooltip.vue'
 import type { RadioItem, RadioValue } from '@/types/common/radio/RadioOption'
 
 /**
@@ -15,33 +15,33 @@ const props = withDefaults(
   defineProps<{
     id?: string
     label?: string
+    labelInfo?: string
+    inlineLabel?: boolean
+    invisibleLabel?: boolean
+    column?: string
     items?: RadioItem[]
     inline?: boolean // 選項水平排列（預設）；false 為垂直排列
     density?: 'compact' | 'comfortable' | 'default'
     color?: string
-    hint?: string
-    labelInfo?: string
     required?: boolean
     disabled?: boolean
     readonly?: boolean
     errorMessages?: string | null
     hideDetails?: boolean
-    inlineLabel?: boolean
-    invisibleLabel?: boolean
-    column?: string
+    hint?: string
   }>(),
   {
     id: undefined,
     label: undefined,
+    labelInfo: undefined,
+    column: undefined,
     items: () => [],
     inline: true,
     density: 'compact',
     color: 'primary',
-    hint: undefined,
-    labelInfo: undefined,
     errorMessages: undefined,
     hideDetails: true,
-    column: undefined,
+    hint: undefined,
   }
 )
 const model = defineModel<RadioValue>()
@@ -65,19 +65,20 @@ const describedBy = computed(() => {
     :label="label"
     :inline-label="isInlineLabel"
     :column="column"
-    align="start"
-    :style="{ '--radio-control-size': controlSizes[density] }"
+    :style="{ '--radio-control-size': controlSizes[density], '--field-label-min-height': controlSizes[density] }"
   >
     <template v-if="label" #label>
-      <div
-        class="field-label-row label-regular"
-        :class="{ 'radio-label-row--inline': isInlineLabel, 'field-label-row--hidden': invisibleLabel }"
-      >
-        <BaseLabel tag="p" :for="innerId" :label="label" :required="required" :invisible-label="invisibleLabel" />
-        <InfoTooltip v-if="labelInfo" :text="labelInfo" />
-      </div>
+      <FieldLabel
+        tag="p"
+        :for="innerId"
+        :label="label"
+        :required="required"
+        :inline="inlineLabel"
+        :invisible="invisibleLabel"
+        :info="labelInfo"
+      />
     </template>
-    <div class="field-control">
+    <FieldControl :hint="hint" :hint-id="hintId">
       <VRadioGroup
         :id="innerId"
         v-model="model"
@@ -104,19 +105,11 @@ const describedBy = computed(() => {
         />
         <slot />
       </VRadioGroup>
-      <p v-if="hint" :id="hintId" class="field-hint">{{ hint }}</p>
-    </div>
+    </FieldControl>
   </FieldWrap>
 </template>
 
 <style scoped>
-/* 標籤列、hint 等共用排版在 _field.scss（field-*） */
-
-/* 行內標籤：與第一列選項文字垂直置中對齊（選項文字在列高內置中，見 Vuetify .v-selection-control__content） */
-.radio-label-row--inline {
-  padding-block-start: calc((var(--radio-control-size) - 1lh) / 2);
-}
-
 /* 水平排列：選項之間留間距，換行時上下不留空隙（列高已含留白） */
 .base-radio-group :deep(.v-selection-control-group--inline) {
   column-gap: 1rem;

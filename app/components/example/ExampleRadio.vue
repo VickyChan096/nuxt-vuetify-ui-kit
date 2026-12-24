@@ -4,18 +4,20 @@ import BaseInput from '@/components/common/input/BaseInput.vue'
 import BaseRadio from '@/components/common/radio/BaseRadio.vue'
 import BaseRadioGroup from '@/components/common/radio/BaseRadioGroup.vue'
 import ShowcaseCard from '@/components/example/showcase/ShowcaseCard.vue'
+import ShowcaseControlRow from '@/components/example/showcase/ShowcaseControlRow.vue'
 import ShowcaseRadioGroup from '@/components/example/showcase/ShowcaseRadioGroup.vue'
 import ShowcaseSection from '@/components/example/showcase/ShowcaseSection.vue'
 import { isRequired } from '@/utils/common/form/isRequired'
 import type { RadioValue } from '@/types/common/radio/RadioOption'
 
-// 欄：選項排列方式（inline）
+type Density = (typeof densities)[number]
+type Alignment = (typeof alignments)[number]
+type LabelType = (typeof labelTypes)[number]
+
 const layouts = ['horizontal', 'vertical'] as const
 const states = ['Default', 'Selected', 'Disabled', 'Readonly'] as const
-// 選項列：required 示範驗證、slot 示範在 default slot 放 BaseRadio 客製 label
 const radioOptions = ['required', 'slot'] as const
 const rows = [...states, ...radioOptions]
-// 合併示範：列名下方補上一起示範的選項
 const rowNotes: Record<string, string | undefined> = {
   Default: 'label info',
   required: 'hint',
@@ -24,8 +26,6 @@ const rowNotes: Record<string, string | undefined> = {
 
 const densities = ['compact', 'comfortable', 'default'] as const
 const labelTypes = ['上方', '行內', '隱藏'] as const
-type Density = (typeof densities)[number]
-type LabelType = (typeof labelTypes)[number]
 
 const items = [
   { text: '選項一', value: 1 },
@@ -33,7 +33,6 @@ const items = [
   { text: '選項三', value: 3 },
 ]
 
-// 矩陣中每一格各自的值；Selected、Disabled、Readonly 預先選取
 const prefilled = new Set<string>(['Selected', 'Disabled', 'Readonly'])
 const matrix = reactive<Record<string, RadioValue | undefined>>(
   Object.fromEntries(
@@ -41,7 +40,6 @@ const matrix = reactive<Record<string, RadioValue | undefined>>(
   )
 )
 
-// 卡片控制項：密度（BaseRadioGroup 預設 compact）、標籤配置
 const density = ref<Density>('compact')
 const labelType = ref<LabelType>('上方')
 
@@ -50,7 +48,7 @@ const labelProps = computed(() => ({
   invisibleLabel: labelType.value === '隱藏',
 }))
 
-// 驗證由頁面負責：按 required 列 horizontal 格的「驗證」才檢查必填，用 error-messages 傳給群組
+// 驗證由頁面負責，錯誤用 error-messages 傳入
 const [checkRequired] = isRequired()
 const errors = ref<Record<string, string | undefined>>({})
 
@@ -73,8 +71,7 @@ function validate() {
   )
 }
 
-// 行內標籤多欄位對齊：radio（水平、垂直）與 BaseInput 混排，外層設同一個 --field-label-width
-const alignColumns = ['標籤靠左', '標籤靠右'] as const
+// 多欄位對齊：外層設同一個 --field-label-width
 const alignments = ['start', 'end'] as const
 const genders = [
   { text: '男', value: 'male' },
@@ -87,17 +84,20 @@ const pickups = [
   { text: '宅配', value: 'delivery' },
 ]
 const alignValues = reactive<Record<string, RadioValue | undefined>>({})
-const alignNames = reactive<Record<string, string | number | null | undefined>>({})
+const alignName = ref<string | number | null>()
+const labelWidth = ref<string | number | null>(6)
+const labelAlign = ref<Alignment>('start')
+const alignDensity = ref<Density>('compact')
 </script>
 
 <template>
   <ShowcaseSection title="單選 Radio">
     <!-- form 用 display: contents，讓卡片仍是網格的直接子項 -->
     <form class="contents-form" novalidate @submit.prevent="validate">
-      <ShowcaseCard subtitle="BaseRadioGroup" title="樣式 / 狀態" :rows="rows" :columns="layouts" span="full">
+      <ShowcaseCard subtitle="BaseRadioGroup" title="狀態 / 樣式" :rows="rows" :columns="layouts" span="full">
         <template #controls>
-          <ShowcaseRadioGroup v-model="density" label="密度 Density" :options="densities" />
-          <ShowcaseRadioGroup v-model="labelType" label="標籤 Label" :options="labelTypes" />
+          <ShowcaseRadioGroup v-model="density" label="Density" :options="densities" />
+          <ShowcaseRadioGroup v-model="labelType" label="Label" :options="labelTypes" />
         </template>
         <template #row="{ row, label }">
           {{ label }}
@@ -133,42 +133,48 @@ const alignNames = reactive<Record<string, string | number | null | undefined>>(
       </ShowcaseCard>
     </form>
 
-    <ShowcaseCard title="行內標籤多欄位對齊" :rows="['欄寬 6rem']" :columns="alignColumns" span="full">
-      <template #cell="{ columnIndex }">
-        <div
-          class="align-demo"
-          :style="{ '--field-label-width': '6rem', '--field-label-align': alignments[columnIndex] }"
-        >
-          <BaseRadioGroup v-model="alignValues[`${columnIndex}-gender`]" label="性別" :items="genders" inline-label />
-          <BaseInput v-model="alignNames[columnIndex]" label="姓名" inline-label />
-          <BaseRadioGroup
-            v-model="alignValues[`${columnIndex}-pickup`]"
-            label="取貨方式"
-            :items="pickups"
-            :inline="false"
-            inline-label
-          />
-        </div>
+    <ShowcaseCard title="行內標籤多欄位對齊" span="full">
+      <template #controls>
+        <ShowcaseRadioGroup v-model="alignDensity" label="Density" :options="densities" />
+        <ShowcaseControlRow label="Label width">
+          <div class="width-input">
+            <BaseInput v-model="labelWidth" label="欄寬" type="number" :min="0" unit="rem" invisible-label />
+          </div>
+        </ShowcaseControlRow>
+        <ShowcaseRadioGroup v-model="labelAlign" label="Label align" :options="alignments" />
       </template>
+      <div
+        class="align-demo"
+        :style="{
+          '--field-label-width': labelWidth ? `${labelWidth}rem` : undefined,
+          '--field-label-align': labelAlign,
+        }"
+      >
+        <BaseRadioGroup
+          v-model="alignValues.gender"
+          label="性別"
+          :items="genders"
+          :density="alignDensity"
+          inline-label
+        />
+        <BaseInput v-model="alignName" label="姓名" :density="alignDensity" inline-label />
+        <BaseRadioGroup
+          v-model="alignValues.pickup"
+          label="取貨方式"
+          :items="pickups"
+          :density="alignDensity"
+          :inline="false"
+          inline-label
+        />
+      </div>
     </ShowcaseCard>
   </ShowcaseSection>
 </template>
 
 <style scoped>
-.contents-form {
-  display: contents;
-}
-
-/* 每格最小寬度：表格時不擠壓欄位；手機放不下時以卡片內寬（扣左右內距 2.5rem）為上限 */
+/* 2.5rem = 卡片左右內距 */
 .matrix-cell {
   min-inline-size: min(18rem, 100cqi - 2.5rem);
-}
-
-/* required 列的 horizontal 格：群組右側放「驗證」按鈕 */
-.matrix-cell--validate {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.75rem;
 }
 
 .radio-link {
@@ -176,9 +182,8 @@ const alignNames = reactive<Record<string, string | number | null | undefined>>(
   text-decoration: underline;
 }
 
-.align-demo {
-  display: grid;
-  gap: 1rem;
-  min-inline-size: min(20rem, 100cqi - 2.5rem);
+.width-input {
+  inline-size: 10rem;
+  max-inline-size: 100%;
 }
 </style>

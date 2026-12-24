@@ -3,12 +3,23 @@
 @use 'flatpickr/flatpickr';
 @use 'vuetify/button';
 @use 'vuetify/field';
+@use 'showcase';
 @use 'preprocess' as tokens;
 
-@each $size in tokens.$font-sizes {
-  @each $weight in tokens.$font-weights {
-    .#{$size}-#{$weight} {
-      @include tokens.typography($size, $weight);
-    }
+@each $name in tokens.$text-styles {
+  .#{$name} {
+    @include tokens.text-style($name);
+  }
+}
+
+@each $name in tokens.$component-text-styles {
+  .#{$name} {
+    @include tokens.component-text-style($name);
+  }
+}
+
+@each $weight in tokens.$font-weights {
+  .text-weight-#{$weight} {
+    font-weight: var(--foundation-font-weight-#{$weight});
   }
 }

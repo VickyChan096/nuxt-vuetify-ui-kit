@@ -1,9 +1,9 @@
 <script lang="ts" setup>
+import FieldControl from '@/components/common/form/FieldControl.vue'
+import FieldLabel from '@/components/common/form/FieldLabel.vue'
 import FieldWrap from '@/components/common/form/FieldWrap.vue'
 import TooltipBubble from '@/components/common/tooltip/TooltipBubble.vue'
-import BaseLabel from '@/components/common/form/BaseLabel.vue'
-import InfoTooltip from '@/components/common/tooltip/InfoTooltip.vue'
-import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldTextTop'
+import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldMetrics'
 
 /**
  * 多行輸入，參數與 BaseInput 一致，另有：
@@ -19,6 +19,11 @@ const props = withDefaults(
   defineProps<{
     id?: string
     label?: string
+    labelInfo?: string
+    inlineLabel?: boolean
+    invisibleLabel?: boolean
+    column?: string
+    tooltip?: string
     placeholder?: string
     variant?: 'outlined' | 'underlined'
     density?: 'compact' | 'comfortable' | 'default'
@@ -26,10 +31,6 @@ const props = withDefaults(
     autoGrow?: boolean
     maxRows?: number
     counter?: boolean
-    unit?: string
-    hint?: string
-    tooltip?: string
-    labelInfo?: string
     maxlength?: number
     minlength?: number
     required?: boolean
@@ -38,27 +39,26 @@ const props = withDefaults(
     clearable?: boolean
     errorMessages?: string | null
     hideDetails?: boolean
-    inlineLabel?: boolean
-    invisibleLabel?: boolean
-    column?: string
+    unit?: string
+    hint?: string
   }>(),
   {
     id: undefined,
     label: undefined,
+    labelInfo: undefined,
+    column: undefined,
+    tooltip: undefined,
     placeholder: undefined,
     variant: 'outlined',
     density: 'compact',
     rows: 2,
     maxRows: undefined,
-    unit: undefined,
-    hint: undefined,
-    tooltip: undefined,
-    labelInfo: undefined,
     maxlength: undefined,
     minlength: undefined,
     errorMessages: undefined,
     hideDetails: true,
-    column: undefined,
+    unit: undefined,
+    hint: undefined,
   }
 )
 const model = defineModel<string | null>()
@@ -67,11 +67,13 @@ const slots = useSlots()
 const generatedId = useId()
 const innerId = computed(() => props.id || generatedId)
 const hintId = computed(() => `${innerId.value}-hint`)
-const tooltipVisible = ref(false)
 
 const textTop = computed(() => fieldTextTop(props.variant, props.density))
-const computedDensity = computed(() => fieldDensity(props.variant, props.density))
+const hasTooltip = computed(() => Boolean(props.tooltip || slots.default))
+const tooltipVisible = ref(false)
+
 const placeholderText = computed(() => props.placeholder || (props.label ? `輸入${props.label}` : '輸入'))
+const computedDensity = computed(() => fieldDensity(props.variant, props.density))
 // 字數顯示在訊息區，有 counter 時訊息區必須保留
 const computedHideDetails = computed(() => !props.errorMessages && !props.counter && props.hideDetails)
 const describedBy = computed(() => {
@@ -79,11 +81,12 @@ const describedBy = computed(() => {
   return ids.filter(Boolean).join(' ') || undefined
 })
 
-const focus = () => {
-  if (props.tooltip || slots.default) tooltipVisible.value = true
+function focus() {
+  if (hasTooltip.value) tooltipVisible.value = true
   emit('focus', model.value)
 }
-const blur = () => {
+
+function blur() {
   tooltipVisible.value = false
   const trimmed = model.value?.trim()
   if (!props.readonly && trimmed !== model.value) model.value = trimmed
@@ -96,20 +99,20 @@ const blur = () => {
     :label="label"
     :inline-label="inlineLabel && !invisibleLabel"
     :column="column"
-    align="start"
     :style="{ '--field-text-top': textTop }"
   >
     <template v-if="label" #label>
-      <div
-        class="field-label-row label-regular"
-        :class="{ 'field-label-row--inline': inlineLabel && !invisibleLabel, 'field-label-row--hidden': invisibleLabel }"
-      >
-        <BaseLabel :for="innerId" :label="label" :required="required" :invisible-label="invisibleLabel" />
-        <InfoTooltip v-if="labelInfo" :text="labelInfo" />
-      </div>
+      <FieldLabel
+        :for="innerId"
+        :label="label"
+        :required="required"
+        :inline="inlineLabel"
+        :invisible="invisibleLabel"
+        :info="labelInfo"
+      />
     </template>
-    <div class="field-control">
-      <TooltipBubble v-if="tooltip || slots.default" v-model="tooltipVisible" :tooltip="tooltip">
+    <FieldControl :unit="unit" :hint="hint" :hint-id="hintId">
+      <TooltipBubble v-if="hasTooltip" v-model="tooltipVisible" :tooltip="tooltip">
         <slot />
       </TooltipBubble>
       <VTextarea
@@ -138,8 +141,6 @@ const blur = () => {
         @focus="focus"
         @blur="blur"
       />
-      <span v-if="unit" class="field-unit label-medium">{{ unit }}</span>
-      <p v-if="hint" :id="hintId" class="field-hint">{{ hint }}</p>
-    </div>
+    </FieldControl>
   </FieldWrap>
 </template>

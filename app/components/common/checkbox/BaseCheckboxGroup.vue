@@ -1,8 +1,8 @@
 <script lang="ts" setup>
+import FieldControl from '@/components/common/form/FieldControl.vue'
+import FieldLabel from '@/components/common/form/FieldLabel.vue'
 import FieldWrap from '@/components/common/form/FieldWrap.vue'
-import BaseLabel from '@/components/common/form/BaseLabel.vue'
 import BaseCheckbox from '@/components/common/checkbox/BaseCheckbox.vue'
-import InfoTooltip from '@/components/common/tooltip/InfoTooltip.vue'
 import { checkboxGroupKey, type CheckboxItem, type CheckboxValue } from '@/types/common/checkbox/CheckboxOption'
 
 /**
@@ -16,36 +16,36 @@ const props = withDefaults(
   defineProps<{
     id?: string
     label?: string
+    labelInfo?: string
+    inlineLabel?: boolean
+    invisibleLabel?: boolean
+    column?: string
     items?: CheckboxItem[]
     inline?: boolean // 選項水平排列（預設）；false 為垂直排列
     selectAll?: boolean
     selectAllText?: string
     density?: 'compact' | 'comfortable' | 'default'
     color?: string
-    hint?: string
-    labelInfo?: string
     required?: boolean
     disabled?: boolean
     readonly?: boolean
     errorMessages?: string | null
     hideDetails?: boolean
-    inlineLabel?: boolean
-    invisibleLabel?: boolean
-    column?: string
+    hint?: string
   }>(),
   {
     id: undefined,
     label: undefined,
+    labelInfo: undefined,
+    column: undefined,
     items: () => [],
     inline: true,
     selectAllText: '全選',
     density: 'compact',
     color: 'primary',
-    hint: undefined,
-    labelInfo: undefined,
     errorMessages: undefined,
     hideDetails: true,
-    column: undefined,
+    hint: undefined,
   }
 )
 const model = defineModel<CheckboxValue[] | null>()
@@ -89,21 +89,23 @@ function toggleAll() {
     :label="label"
     :inline-label="isInlineLabel"
     :column="column"
-    align="start"
-    :style="{ '--checkbox-control-size': controlSizes[density] }"
+    :style="{ '--checkbox-control-size': controlSizes[density], '--field-label-min-height': controlSizes[density] }"
   >
     <template v-if="label" #label>
-      <div
-        class="field-label-row label-regular"
-        :class="{ 'checkbox-label-row--inline': isInlineLabel, 'field-label-row--hidden': invisibleLabel }"
-      >
-        <BaseLabel tag="p" :for="innerId" :label="label" :required="required" :invisible-label="invisibleLabel" />
-        <InfoTooltip v-if="labelInfo" :text="labelInfo" />
-      </div>
+      <FieldLabel
+        tag="p"
+        :for="innerId"
+        :label="label"
+        :required="required"
+        :inline="inlineLabel"
+        :invisible="invisibleLabel"
+        :info="labelInfo"
+      />
     </template>
     <!-- role="group" 不支援 aria-required、aria-invalid，必填與錯誤訊息改由 aria-describedby 讀出 -->
-    <div
-      class="field-control"
+    <FieldControl
+      :hint="hint"
+      :hint-id="hintId"
       role="group"
       :aria-labelledby="label ? `${innerId}-label` : undefined"
       :aria-describedby="describedBy"
@@ -148,20 +150,12 @@ function toggleAll() {
           <slot />
         </VSelectionControlGroup>
       </VInput>
-      <p v-if="hint" :id="hintId" class="field-hint">{{ hint }}</p>
       <span v-if="required" :id="requiredId" class="sr-only">必填</span>
-    </div>
+    </FieldControl>
   </FieldWrap>
 </template>
 
 <style scoped>
-/* 標籤列、hint 等共用排版在 _field.scss（field-*） */
-
-/* 行內標籤：與第一列選項文字垂直置中對齊 */
-.checkbox-label-row--inline {
-  padding-block-start: calc((var(--checkbox-control-size) - 1lh) / 2);
-}
-
 /* 全選在上、選項在下 */
 .base-checkbox-group :deep(> .v-input__control) {
   flex-direction: column;

@@ -1,4 +1,5 @@
 <script lang="ts" setup>
+import FieldControl from '@/components/common/form/FieldControl.vue'
 import { checkboxGroupKey, type CheckboxValue } from '@/types/common/checkbox/CheckboxOption'
 
 /**
@@ -58,7 +59,7 @@ const describedBy = computed(() => {
 </script>
 
 <template>
-  <div class="base-checkbox field-control">
+  <FieldControl class="base-checkbox" :hint="hint" :hint-id="hintId">
     <VCheckbox
       :id="innerId"
       v-model="model"
@@ -76,18 +77,14 @@ const describedBy = computed(() => {
     >
       <template v-if="label || slots.default" #label>
         <span :class="{ 'sr-only': invisibleLabel }">
-          <slot>{{ label }}</slot
-          ><span v-if="required" class="required-mark" aria-hidden="true">*</span>
+          <slot>{{ label }}</slot><span v-if="required" class="required-mark" aria-hidden="true">*</span>
         </span>
       </template>
     </VCheckbox>
-    <p v-if="hint" :id="hintId" class="field-hint">{{ hint }}</p>
-  </div>
+  </FieldControl>
 </template>
 
 <style scoped>
-/* 錯誤訊息、hint 的共用排版在 _field.scss（field-*） */
-
 /* 內容一律靠左，不繼承外層（例如置中的表格儲存格）的 text-align */
 .base-checkbox {
   text-align: start;

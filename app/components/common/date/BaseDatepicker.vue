@@ -4,11 +4,11 @@ import 'flatpickr/dist/flatpickr.css'
 import 'flatpickr/dist/plugins/monthSelect/style.css'
 import flatpickr from 'flatpickr'
 import monthSelectPlugin from 'flatpickr/dist/plugins/monthSelect/index.js'
+import FieldControl from '@/components/common/form/FieldControl.vue'
+import FieldLabel from '@/components/common/form/FieldLabel.vue'
 import FieldWrap from '@/components/common/form/FieldWrap.vue'
 import TooltipBubble from '@/components/common/tooltip/TooltipBubble.vue'
-import BaseLabel from '@/components/common/form/BaseLabel.vue'
-import InfoTooltip from '@/components/common/tooltip/InfoTooltip.vue'
-import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldTextTop'
+import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldMetrics'
 import {
   type DateKind,
   ROC_OFFSET,
@@ -38,8 +38,12 @@ const props = withDefaults(
   defineProps<{
     id?: string
     label?: string
+    labelInfo?: string
+    inlineLabel?: boolean
+    invisibleLabel?: boolean
+    column?: string
+    tooltip?: string
     placeholder?: string
-    unit?: string
     mode?: 'single' | 'multiple' | 'range'
     useRocYear?: boolean
     minDate?: string | null
@@ -49,36 +53,32 @@ const props = withDefaults(
     monthPlugin?: boolean
     variant?: 'outlined' | 'underlined'
     density?: 'compact' | 'comfortable' | 'default'
-    hint?: string
-    tooltip?: string
-    labelInfo?: string
     required?: boolean
     disabled?: boolean
     readonly?: boolean
     clearable?: boolean
     errorMessages?: string | null
     hideDetails?: boolean
-    inlineLabel?: boolean
-    invisibleLabel?: boolean
-    column?: string
+    unit?: string
+    hint?: string
   }>(),
   {
     id: undefined,
     label: undefined,
+    labelInfo: undefined,
+    column: undefined,
+    tooltip: undefined,
     placeholder: undefined,
-    unit: undefined,
     mode: 'single',
     minDate: undefined,
     maxDate: undefined,
     enable: undefined,
     variant: 'outlined',
     density: 'compact',
-    hint: undefined,
-    tooltip: undefined,
-    labelInfo: undefined,
     errorMessages: undefined,
     hideDetails: true,
-    column: undefined,
+    unit: undefined,
+    hint: undefined,
   }
 )
 const model = defineModel<DateValue>()
@@ -87,10 +87,11 @@ const slots = useSlots()
 const generatedId = useId()
 const innerId = computed(() => props.id || generatedId)
 const hintId = computed(() => `${innerId.value}-hint`)
-const tooltipVisible = ref(false)
 
 const textTop = computed(() => fieldTextTop(props.variant, props.density))
-const computedDensity = computed(() => fieldDensity(props.variant, props.density))
+const hasTooltip = computed(() => Boolean(props.tooltip || slots.default))
+const tooltipVisible = ref(false)
+
 const kind = computed<DateKind>(() => {
   if (props.monthPlugin) return 'month'
   return props.enableTime ? 'datetime' : 'date'
@@ -101,6 +102,7 @@ const placeholderText = computed(() => {
   const format = { date: `${year}/月/日`, month: `${year}/月`, datetime: `${year}/月/日 時:分` }[kind.value]
   return props.mode === 'range' ? `${format} 至 ${format}` : format
 })
+const computedDensity = computed(() => fieldDensity(props.variant, props.density))
 const computedHideDetails = computed(() => !props.errorMessages && props.hideDetails)
 const describedBy = computed(() => {
   const ids = [props.errorMessages ? `${innerId.value}-messages` : undefined, props.hint ? hintId.value : undefined]
@@ -240,7 +242,7 @@ function createYearProxy(instance: flatpickr.Instance) {
   const proxy = original.cloneNode()
   if (!wrapper || !(proxy instanceof HTMLInputElement)) return
   const offset = props.useRocYear ? ROC_OFFSET : 0
-  const showYear = () => {
+  function showYear() {
     proxy.value = String(instance.currentYear - offset)
     proxy.min = min.value ? String(min.value.getFullYear() - offset) : ''
     proxy.max = max.value ? String(max.value.getFullYear() - offset) : ''
@@ -395,12 +397,12 @@ defineExpose({
   flatpickr: flatpickrInstance,
 })
 
-const openCalendar = () => {
+function openCalendar() {
   if (!props.disabled && !props.readonly) flatpickrInstance.value?.open()
 }
 
 // 按 ↓ 打開月曆並把焦點移到日期上（選取的日期 → 今天 → 第一個可選的日期），之後用方向鍵選、Enter 確定
-const focusCalendar = () => {
+function focusCalendar() {
   openCalendar()
   const instance = flatpickrInstance.value
   if (!instance?.isOpen) return
@@ -414,16 +416,18 @@ const focusCalendar = () => {
 }
 
 // ── 欄位事件 ──
-const focus = () => {
-  if (props.tooltip || slots.default) tooltipVisible.value = true
+function focus() {
+  if (hasTooltip.value) tooltipVisible.value = true
   emit('focus', model.value)
 }
-const blur = () => {
+
+function blur() {
   tooltipVisible.value = false
   commitText()
   emit('blur', model.value)
 }
-const enter = (event: KeyboardEvent) => {
+
+function enter(event: KeyboardEvent) {
   // 還在輸入或月曆開著時，Enter 只套用日期，不送出表單
   if (flatpickrInstance.value?.isOpen || (text.value ?? '') !== displayText.value) event.preventDefault()
   // flatpickr 也會處理 Enter（重新解析並讓欄位失焦）；用 capture 搶在它之前處理完
@@ -431,12 +435,14 @@ const enter = (event: KeyboardEvent) => {
   commitText()
   flatpickrInstance.value?.close()
 }
-const escape = (event: KeyboardEvent) => {
+
+function escape(event: KeyboardEvent) {
   if (!flatpickrInstance.value?.isOpen) return
   event.stopPropagation()
   flatpickrInstance.value.close()
 }
-const clear = () => {
+
+function clear() {
   model.value = emptyValue.value
   // 清除後焦點回到欄位會打開月曆，收起來
   nextTick(() => flatpickrInstance.value?.close())
@@ -448,23 +454,20 @@ const clear = () => {
     :label="label"
     :inline-label="inlineLabel && !invisibleLabel"
     :column="column"
-    align="start"
     :style="{ '--field-text-top': textTop }"
   >
     <template v-if="label" #label>
-      <div
-        class="field-label-row label-regular"
-        :class="{
-          'field-label-row--inline': inlineLabel && !invisibleLabel,
-          'field-label-row--hidden': invisibleLabel,
-        }"
-      >
-        <BaseLabel :for="innerId" :label="label" :required="required" :invisible-label="invisibleLabel" />
-        <InfoTooltip v-if="labelInfo" :text="labelInfo" />
-      </div>
+      <FieldLabel
+        :for="innerId"
+        :label="label"
+        :required="required"
+        :inline="inlineLabel"
+        :invisible="invisibleLabel"
+        :info="labelInfo"
+      />
     </template>
-    <div class="field-control">
-      <TooltipBubble v-if="tooltip || slots.default" v-model="tooltipVisible" :tooltip="tooltip">
+    <FieldControl :unit="unit" :hint="hint" :hint-id="hintId">
+      <TooltipBubble v-if="hasTooltip" v-model="tooltipVisible" :tooltip="tooltip">
         <slot />
       </TooltipBubble>
       <VTextField
@@ -503,8 +506,6 @@ const clear = () => {
           </button>
         </template>
       </VTextField>
-      <span v-if="unit" class="field-unit label-medium">{{ unit }}</span>
-      <p v-if="hint" :id="hintId" class="field-hint">{{ hint }}</p>
-    </div>
+    </FieldControl>
   </FieldWrap>
 </template>

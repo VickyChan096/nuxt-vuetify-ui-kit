@@ -4,8 +4,6 @@ import ShowcaseCard from '@/components/example/showcase/ShowcaseCard.vue'
 import ShowcaseSection from '@/components/example/showcase/ShowcaseSection.vue'
 import { chipColors } from '@/types/common/chip/ChipColor'
 
-// 列直接用 chipColors，新增顏色時範例頁自動多一列
-// 欄：三種樣式 + 停用（停用以 flat 呈現）；columnVariants 依欄位索引對應 variant
 const columns = ['flat', 'outlined', 'tonal', 'disabled'] as const
 const columnVariants = ['flat', 'outlined', 'tonal', 'flat'] as const
 const sizes = ['x-small', 'small', 'default', 'large'] as const

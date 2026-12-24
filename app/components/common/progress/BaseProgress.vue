@@ -3,7 +3,7 @@ import { progressColorsWithBg, type ProgressColor } from '@/types/common/progres
 
 /**
  * 進度元件
- * - circular、linear：顏色讀 --component-VProgress{Circular|Linear}-color-{color}-*
+ * - circular、linear：顏色讀 --component-VProgress-color-{color}-*
  * - spinner：圓形載入，顏色固定讀 --component-Spinner-*，不吃 color
  * value 給進度（0–100），indeterminate 為不定進度
  */
@@ -27,12 +27,11 @@ const colors = computed(() => {
   if (props.type === 'spinner') {
     return { color: 'var(--component-Spinner-foreground)', bgColor: 'var(--component-Spinner-background)' }
   }
-  const component = props.type === 'linear' ? 'VProgressLinear' : 'VProgressCircular'
   return {
-    color: `var(--component-${component}-color-${props.color}-text-color)`,
+    color: `var(--component-VProgress-color-${props.color}-text-color)`,
     // 沒有 bg-color token 的顏色，軌道維持 Vuetify 預設（進度色加透明度）
     bgColor: progressColorsWithBg.includes(props.color)
-      ? `var(--component-${component}-color-${props.color}-bg-color)`
+      ? `var(--component-VProgress-color-${props.color}-bg-color)`
       : undefined,
   }
 })

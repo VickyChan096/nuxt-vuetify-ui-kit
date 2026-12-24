@@ -8,20 +8,29 @@ import ShowcaseSection from '@/components/example/showcase/ShowcaseSection.vue'
 import { isRequired } from '@/utils/common/form/isRequired'
 import type { CheckboxValue } from '@/types/common/checkbox/CheckboxOption'
 
-const densities = ['compact', 'comfortable', 'default'] as const
-const labelTypes = ['上方', '行內', '隱藏'] as const
 type Density = (typeof densities)[number]
 type LabelType = (typeof labelTypes)[number]
 
-// 驗證由頁面負責：按「驗證」才檢查必填，用 error-messages 傳給元件
+const densities = ['compact', 'comfortable', 'default'] as const
+const labelTypes = ['上方', '行內', '隱藏'] as const
+
+// 驗證由頁面負責，錯誤用 error-messages 傳入
 const [checkRequired] = isRequired()
-const errorOf = (value: boolean | CheckboxValue[] | null | undefined) => {
+function errorOf(value: boolean | CheckboxValue[] | null | undefined) {
   const result = checkRequired?.(value)
   return typeof result === 'string' ? result : undefined
 }
 
-// ── BaseCheckbox：單獨使用，v-model 為 boolean ──
-const singleRows = ['Default', 'Selected', 'Indeterminate', 'Disabled', 'Readonly', 'required', 'slot', 'invisible-label']
+const singleRows = [
+  'Default',
+  'Selected',
+  'Indeterminate',
+  'Disabled',
+  'Readonly',
+  'required',
+  'slot',
+  'invisible-label',
+]
 const singleNotes: Record<string, string | undefined> = { required: 'hint' }
 const singleChecked = new Set<string>(['Selected', 'Disabled', 'Readonly'])
 const singles = reactive<Record<string, boolean>>(
@@ -41,7 +50,6 @@ const singleProps = (row: string) => ({
   invisibleLabel: row === 'invisible-label',
 })
 
-// 半選狀態由頁面控制，點擊後就取消半選
 function onSingleChange(row: string) {
   if (row === 'Indeterminate') indeterminate.value = false
 }
@@ -50,7 +58,6 @@ function validateSingle() {
   singleError.value = errorOf(singles.required)
 }
 
-// ── BaseCheckboxGroup：v-model 為已勾選的 value 陣列 ──
 const layouts = ['horizontal', 'vertical'] as const
 const groupRows = ['Default', 'Selected', 'Disabled', 'Readonly', 'required', 'select-all', 'slot']
 const groupNotes: Record<string, string | undefined> = {
@@ -103,7 +110,7 @@ function validateGroup() {
     <form class="contents-form" novalidate @submit.prevent="validateSingle">
       <ShowcaseCard subtitle="BaseCheckbox" title="狀態" :rows="singleRows" :columns="['Checkbox']" span="full">
         <template #controls>
-          <ShowcaseRadioGroup v-model="singleDensity" label="密度 Density" :options="densities" />
+          <ShowcaseRadioGroup v-model="singleDensity" label="Density" :options="densities" />
         </template>
         <template #row="{ row, label }">
           {{ label }}
@@ -129,10 +136,10 @@ function validateGroup() {
     </form>
 
     <form class="contents-form" novalidate @submit.prevent="validateGroup">
-      <ShowcaseCard subtitle="BaseCheckboxGroup" title="樣式 / 狀態" :rows="groupRows" :columns="layouts" span="full">
+      <ShowcaseCard subtitle="BaseCheckboxGroup" title="狀態 / 樣式" :rows="groupRows" :columns="layouts" span="full">
         <template #controls>
-          <ShowcaseRadioGroup v-model="density" label="密度 Density" :options="densities" />
-          <ShowcaseRadioGroup v-model="labelType" label="標籤 Label" :options="labelTypes" />
+          <ShowcaseRadioGroup v-model="density" label="Density" :options="densities" />
+          <ShowcaseRadioGroup v-model="labelType" label="Label" :options="labelTypes" />
         </template>
         <template #row="{ row, label }">
           {{ label }}
@@ -172,27 +179,19 @@ function validateGroup() {
 </template>
 
 <style scoped>
-.contents-form {
-  display: contents;
-}
-
-.single-cell,
-.matrix-cell--validate {
+/* 驗證按鈕排版同 .matrix-cell--validate（_showcase.scss），放不下時往下掉 */
+.single-cell {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.75rem;
-}
-
-/* 放不下時「驗證」按鈕往下掉 */
-.single-cell {
-  flex-wrap: wrap;
 }
 
 .single-cell > .base-checkbox {
   inline-size: auto;
 }
 
-/* 每格最小寬度：表格時不擠壓欄位；手機放不下時以卡片內寬（扣左右內距 2.5rem）為上限 */
+/* 2.5rem = 卡片左右內距 */
 .matrix-cell {
   min-inline-size: min(18rem, 100cqi - 2.5rem);
 }
