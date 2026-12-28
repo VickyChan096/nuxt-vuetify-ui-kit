@@ -5,12 +5,8 @@ import FieldWrap from '@/components/common/form/FieldWrap.vue'
 import TooltipBubble from '@/components/common/tooltip/TooltipBubble.vue'
 import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldMetrics'
 
-/**
- * 可從選項挑選，也可直接輸入新內容的欄位。欄位參數與 BaseSelect 一致，差別：
- * - items 是文字陣列，v-model 就是欄位裡的文字；打字時即時更新，頭尾空白在離開欄位時去除
- * - 只支援單選；需要「顯示文字 / 值」分開或多選時改用 BaseSelect
- * 驗證由頁面負責，錯誤用 error-messages 傳入。
- */
+defineOptions({ inheritAttrs: false })
+
 const emit = defineEmits<{
   (e: 'focus' | 'blur', value: string | null | undefined): void
 }>()
@@ -25,9 +21,10 @@ const props = withDefaults(
     tooltip?: string
     placeholder?: string
     items?: string[]
-    maxlength?: number
     variant?: 'outlined' | 'underlined'
     density?: 'compact' | 'comfortable' | 'default'
+    prependInnerIcon?: string
+    maxlength?: number
     menuLocation?: 'bottom' | 'top' | 'start' | 'end'
     autocomplete?: 'on' | 'off'
     required?: boolean
@@ -48,9 +45,10 @@ const props = withDefaults(
     tooltip: undefined,
     placeholder: undefined,
     items: () => [],
-    maxlength: undefined,
     variant: 'outlined',
     density: 'compact',
+    prependInnerIcon: undefined,
+    maxlength: undefined,
     menuLocation: 'bottom',
     autocomplete: 'off',
     openOnClear: true,
@@ -62,6 +60,11 @@ const props = withDefaults(
 )
 const model = defineModel<string | null>()
 const slots = useSlots()
+const attrs = useAttrs()
+const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
+const inputAttrs = computed(() =>
+  Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'))
+)
 
 const generatedId = useId()
 const innerId = computed(() => props.id || generatedId)
@@ -78,7 +81,10 @@ const describedBy = computed(() => {
   const ids = [props.errorMessages ? `${innerId.value}-messages` : undefined, props.hint ? hintId.value : undefined]
   return ids.filter(Boolean).join(' ') || undefined
 })
-const modelValue = computed(() => (model.value === '' ? null : model.value))
+const modelValue = computed({
+  get: () => (model.value === '' ? null : model.value),
+  set: (value) => (model.value = value),
+})
 
 function focus() {
   if (hasTooltip.value) tooltipVisible.value = true
@@ -93,6 +99,7 @@ function blur() {
 
 <template>
   <FieldWrap
+    v-bind="rootAttrs"
     :label="label"
     :inline-label="inlineLabel && !invisibleLabel"
     :column="column"
@@ -113,15 +120,17 @@ function blur() {
         <slot />
       </TooltipBubble>
       <VCombobox
+        v-bind="inputAttrs"
         :id="innerId"
-        :model-value="modelValue"
+        v-model="modelValue"
         :items="items"
-        :maxlength="maxlength"
-        trim-values
         :placeholder="placeholderText"
         :variant="variant"
         :density="computedDensity"
         color="primary"
+        :prepend-inner-icon="prependInnerIcon"
+        :maxlength="maxlength"
+        trim-values
         :menu-props="{ location: menuLocation }"
         :autocomplete="autocomplete"
         :disabled="disabled"
@@ -136,7 +145,6 @@ function blur() {
         :aria-describedby="describedBy"
         @focus="focus"
         @blur="blur"
-        @update:model-value="model = $event"
       />
     </FieldControl>
   </FieldWrap>

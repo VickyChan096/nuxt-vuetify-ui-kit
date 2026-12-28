@@ -12,7 +12,7 @@ type LabelType = (typeof labelTypes)[number]
 type Era = (typeof eras)[number]
 
 const variants = ['outlined', 'underlined'] as const
-const states = ['Default', 'Filled', 'Disabled', 'Readonly'] as const
+const states = ['Default', 'Filled', 'Disabled'] as const
 const dateOptions = [
   'use-roc-year',
   'range',
@@ -42,7 +42,6 @@ const sample = '2026-01-10'
 const initialValues: Record<string, string | string[] | null | undefined> = {
   Filled: sample,
   Disabled: sample,
-  Readonly: sample,
   'use-roc-year': sample,
   range: [sample, '2026-01-24'],
   multiple: [sample, '2026-01-15'],
@@ -79,7 +78,6 @@ const cellProps = (row: string, column: string) => ({
   monthPlugin: row === 'month-plugin',
   enable: row === 'enable' ? weekdays : undefined,
   disabled: row === 'Disabled',
-  readonly: row === 'Readonly',
   errorMessages: errors.value[`${row}-${column}`],
   required: row === 'required',
   hint: row === 'required' ? '提示文字' : undefined,

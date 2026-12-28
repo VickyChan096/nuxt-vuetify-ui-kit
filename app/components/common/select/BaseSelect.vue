@@ -1,5 +1,4 @@
 <script lang="ts" setup>
-import type { ComponentPublicInstance } from 'vue'
 import { VAutocomplete, VSelect } from 'vuetify/components'
 import FieldControl from '@/components/common/form/FieldControl.vue'
 import FieldLabel from '@/components/common/form/FieldLabel.vue'
@@ -7,8 +6,10 @@ import FieldWrap from '@/components/common/form/FieldWrap.vue'
 import TooltipBubble from '@/components/common/tooltip/TooltipBubble.vue'
 import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldMetrics'
 
-type SelectValue = number[] | string[] | boolean[] | number | string | null
 type SelectItem = { text: string | null; value: number | string | null }
+type SelectValue = SelectItem['value'] | SelectItem['value'][]
+
+defineOptions({ inheritAttrs: false })
 
 const emit = defineEmits<{
   (e: 'focus' | 'blur', value: SelectValue | undefined): void
@@ -26,10 +27,9 @@ const props = withDefaults(
     component?: 'select' | 'autocomplete'
     placeholder?: string
     items?: SelectItem[]
-    itemTitle?: string
-    itemValue?: string
     variant?: 'outlined' | 'underlined'
     density?: 'compact' | 'comfortable' | 'default'
+    prependInnerIcon?: string
     multiple?: boolean
     chips?: boolean
     allText?: string
@@ -56,10 +56,9 @@ const props = withDefaults(
     component: 'select',
     placeholder: undefined,
     items: () => [],
-    itemTitle: 'text',
-    itemValue: 'value',
     variant: 'outlined',
     density: 'compact',
+    prependInnerIcon: undefined,
     allText: '全部',
     nullText: '全部',
     menuLocation: 'bottom',
@@ -73,6 +72,11 @@ const props = withDefaults(
 )
 const model = defineModel<SelectValue>()
 const slots = useSlots()
+const attrs = useAttrs()
+const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
+const inputAttrs = computed(() =>
+  Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'))
+)
 
 const componentMap = { select: VSelect, autocomplete: VAutocomplete }
 const generatedId = useId()
@@ -90,12 +94,21 @@ const describedBy = computed(() => {
   const ids = [props.errorMessages ? `${innerId.value}-messages` : undefined, props.hint ? hintId.value : undefined]
   return ids.filter(Boolean).join(' ') || undefined
 })
-const modelValue = computed(() => (model.value === '' ? null : model.value))
+const modelValue = computed({
+  get: () => (model.value === '' ? null : model.value),
+  set: (value) => (model.value = value),
+})
 const options = computed(() =>
-  props.nullOption ? [{ text: props.nullText, value: null }, ...props.items] : props.items
+  props.nullOption && !props.multiple ? [{ text: props.nullText, value: null }, ...props.items] : props.items
 )
-const selectedCount = computed(() => (Array.isArray(model.value) ? model.value.length : 0))
-const allSelected = computed(() => selectedCount.value > 0 && selectedCount.value === props.items.length)
+const selectedValues = computed(() => (Array.isArray(model.value) ? model.value : []))
+const selectedCount = computed(() => selectedValues.value.length)
+const allSelected = computed(
+  () => props.items.length > 0 && props.items.every((item) => selectedValues.value.includes(item.value))
+)
+const othersText = computed(() =>
+  !allSelected.value && selectedCount.value > 1 ? `(+${selectedCount.value - 1})` : ''
+)
 
 function focus() {
   if (hasTooltip.value) tooltipVisible.value = true
@@ -107,23 +120,59 @@ function blur() {
   emit('blur', model.value)
 }
 
-function toggleSelectAll() {
-  model.value = allSelected.value ? [] : (props.items.map((item) => item.value) as number[] | string[])
+function onMenuKeydown(event: KeyboardEvent) {
+  if (!props.multiple || !event.isTrusted) return
+  const menu = event.currentTarget as HTMLElement
+  const selectAll = menu.querySelector<HTMLElement>('.select-all-item')
+  const list = menu.querySelector<HTMLElement>('.v-list')
+  if (!selectAll || !list) return
+  const target = event.target as HTMLElement
+  const option = target.closest('[aria-posinset]')
+  const position = Number(option?.getAttribute('aria-posinset'))
+  const isFirst = position === 1
+  const isLast = Boolean(option) && position === Number(option?.getAttribute('aria-setsize'))
+  const onSelectAll = selectAll.contains(target)
+
+  let action: (() => void) | undefined
+  if (event.key === 'Home' || (event.key === 'ArrowUp' && isFirst) || (event.key === 'ArrowDown' && isLast)) {
+    action = () => {
+      list.scrollTop = 0
+      selectAll.focus()
+    }
+  } else if (onSelectAll && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
+    const key = event.key === 'ArrowDown' ? 'Home' : 'End'
+    action = () => list.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }))
+  }
+  if (!action) return
+  event.preventDefault()
+  event.stopPropagation()
+  action()
 }
 
-// Vuetify 內藏的原生 select 沒有標題，a11y 檢測會判定缺 label
-const selectRef = ref<ComponentPublicInstance | null>(null)
-const nativeSelectLabel = computed(() => props.label || placeholderText.value)
-function labelNativeSelect() {
-  const select = (selectRef.value?.$el as HTMLElement | undefined)?.querySelector('select[hidden]')
-  if (select) select.setAttribute('aria-label', nativeSelectLabel.value)
+function onMenuFocusin(event: FocusEvent) {
+  const option = (event.target as HTMLElement).closest<HTMLElement>('[aria-posinset]')
+  const selectAll = (event.currentTarget as HTMLElement).querySelector<HTMLElement>('.select-all')
+  if (!option || !selectAll) return
+  requestAnimationFrame(() => {
+    const list = selectAll.parentElement
+    const hidden = selectAll.getBoundingClientRect().bottom - option.getBoundingClientRect().top
+    if (list && hidden > 0) list.scrollTop -= hidden
+  })
 }
-onMounted(labelNativeSelect)
-watch(nativeSelectLabel, labelNativeSelect, { flush: 'post' })
+
+function toggleSelectAll() {
+  model.value = allSelected.value ? [] : props.items.map((item) => item.value)
+}
+
+const menuProps = computed(() => ({
+  location: props.menuLocation,
+  contentProps: { onKeydownCapture: onMenuKeydown, onFocusin: onMenuFocusin },
+}))
 </script>
 
 <template>
   <FieldWrap
+    v-bind="rootAttrs"
     :label="label"
     :inline-label="inlineLabel && !invisibleLabel"
     :column="column"
@@ -145,19 +194,20 @@ watch(nativeSelectLabel, labelNativeSelect, { flush: 'post' })
       </TooltipBubble>
       <component
         :is="componentMap[component]"
+        v-bind="inputAttrs"
         :id="innerId"
-        ref="selectRef"
-        :model-value="modelValue"
+        v-model="modelValue"
         :items="options"
-        :item-title="itemTitle"
-        :item-value="itemValue"
+        item-title="text"
+        item-value="value"
         :placeholder="placeholderText"
         :variant="variant"
         :density="computedDensity"
         color="primary"
+        :prepend-inner-icon="prependInnerIcon"
         :multiple="multiple"
         :chips="chips"
-        :menu-props="{ location: menuLocation }"
+        :menu-props="menuProps"
         :autocomplete="autocomplete"
         :disabled="disabled"
         :readonly="readonly"
@@ -172,32 +222,28 @@ watch(nativeSelectLabel, labelNativeSelect, { flush: 'post' })
         no-data-text="無資料"
         @focus="focus"
         @blur="blur"
-        @update:model-value="model = $event"
         @update:search="emit('autocomplete-search', $event)"
       >
         <template v-if="multiple && items.length" #prepend-item>
-          <VListItem :title="allText" @click="toggleSelectAll">
-            <template #prepend>
-              <VCheckboxBtn
-                :model-value="allSelected"
-                :indeterminate="selectedCount > 0 && !allSelected"
-                tabindex="-1"
-                color="primary"
-              />
-            </template>
-          </VListItem>
-          <VDivider />
+          <div class="select-all">
+            <VListItem class="select-all-item" :title="allText" :aria-selected="allSelected" @click="toggleSelectAll">
+              <template #prepend>
+                <VCheckboxBtn
+                  :model-value="allSelected"
+                  :indeterminate="selectedCount > 0 && !allSelected"
+                  tabindex="-1"
+                  color="primary"
+                />
+              </template>
+            </VListItem>
+            <VDivider />
+          </div>
         </template>
         <template v-if="multiple && !chips" #selection="{ internalItem, index }">
-          <template v-if="index === 0">
-            <span v-if="allSelected" class="multiple-selection">
-              <span class="multiple-selection-text">{{ allText }}</span>
-            </span>
-            <span v-else class="multiple-selection">
-              <span class="multiple-selection-text">{{ internalItem.title }}</span>
-              <span v-if="selectedCount > 1" class="option-others">（+{{ selectedCount - 1 }}）</span>
-            </span>
-          </template>
+          <span v-if="index === 0" class="multiple-selection">
+            <span class="multiple-selection-text">{{ allSelected ? allText : internalItem.title }}</span>
+            <span v-if="othersText" class="option-others component-small-regular">{{ othersText }}</span>
+          </span>
         </template>
       </component>
     </FieldControl>
@@ -205,7 +251,15 @@ watch(nativeSelectLabel, labelNativeSelect, { flush: 'post' })
 </template>
 
 <style scoped>
-/* 多選的自訂顯示：選項文字超出以 … 呈現（比照 Vuetify 的 .v-select__selection-text），（+n）固定顯示 */
+.select-all {
+  position: sticky;
+  top: -8px;
+  margin-top: -8px;
+  padding-top: 8px;
+  z-index: 1;
+  background: inherit;
+}
+
 .multiple-selection {
   display: flex;
   align-items: baseline;
@@ -220,8 +274,7 @@ watch(nativeSelectLabel, labelNativeSelect, { flush: 'post' })
 
 .option-others {
   flex: none;
-  /* 比照國家公園：小一級字；用全形括號，括號本身已帶間距，不另外留空白；顏色用次要文字色，確保對比度 */
-  font-size: 0.75rem;
+  margin-inline-start: 4px;
   color: var(--color-text-secondary);
 }
 </style>

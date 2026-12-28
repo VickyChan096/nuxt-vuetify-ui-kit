@@ -1,0 +1,40 @@
+export type ChangelogEntry = {
+  date: string
+  items: string[]
+}
+
+export const changelog: ChangelogEntry[] = [
+  {
+    date: '2026-12-28',
+    items: [
+      '新增下拉輸入 Combobox 展示頁；BaseCombobox 新增 prepend-inner-icon',
+      'BaseSelect 多選：全選項目固定在選單頂端，可用鍵盤移動到全選項目；(+n) 改為半形',
+      'BaseSelect 新增 prepend-inner-icon',
+      'Input、Textarea、Select、Combobox 的 name、autofocus、事件等屬性改為傳給輸入框',
+      'Textarea 預設 5 行，展示頁新增行內標籤多欄位對齊',
+      '各展示頁移除 Readonly 狀態，欄位共用說明註明保留 readonly 模式',
+      '套用 MetaUI 新設定：調整 on-background-secondary 色彩',
+    ],
+  },
+  {
+    date: '2026-12-24',
+    items: [
+      '套用 MetaUI tokens v0.2.0，調整表單欄位與展示頁',
+      '調整 Input 欄位、token 預覽與展示頁',
+      '調整 Textarea 欄位與展示頁',
+    ],
+  },
+  {
+    date: '2026-12-21',
+    items: [
+      '新增 BaseRadio、BaseRadioGroup、BaseCheckbox、BaseCheckboxGroup',
+      '新增 BaseTextarea、BaseDatepicker（flatpickr + dayjs）、BaseCombobox',
+      'BaseAlert 對齊 Figma 設計',
+      '展示表格在窄螢幕改為上下堆疊；修正 compact 底線在小數像素比時粗細不一',
+    ],
+  },
+  {
+    date: '2026-12-02',
+    items: ['建立 Nuxt + Vuetify UI Kit，部署到 GitHub Pages'],
+  },
+]

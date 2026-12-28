@@ -15,7 +15,7 @@ type Alignment = (typeof alignments)[number]
 type LabelType = (typeof labelTypes)[number]
 
 const layouts = ['horizontal', 'vertical'] as const
-const states = ['Default', 'Selected', 'Disabled', 'Readonly'] as const
+const states = ['Default', 'Selected', 'Disabled'] as const
 const radioOptions = ['required', 'slot'] as const
 const rows = [...states, ...radioOptions]
 const rowNotes: Record<string, string | undefined> = {
@@ -33,7 +33,7 @@ const items = [
   { text: '選項三', value: 3 },
 ]
 
-const prefilled = new Set<string>(['Selected', 'Disabled', 'Readonly'])
+const prefilled = new Set<string>(['Selected', 'Disabled'])
 const matrix = reactive<Record<string, RadioValue | undefined>>(
   Object.fromEntries(
     rows.flatMap((row) => layouts.map((layout) => [`${row}-${layout}`, prefilled.has(row) ? 1 : null]))
@@ -53,7 +53,6 @@ const errors = ref<Record<string, string | undefined>>({})
 
 const cellProps = (row: string, layout: string) => ({
   disabled: row === 'Disabled',
-  readonly: row === 'Readonly',
   required: row === 'required',
   hint: row === 'required' ? '提示文字' : undefined,
   labelInfo: row === 'Default' ? '滑鼠移上去顯示的說明' : undefined,

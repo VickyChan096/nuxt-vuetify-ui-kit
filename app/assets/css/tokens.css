@@ -125,21 +125,21 @@
   --palette-neutral-gray-900: #1f1f22;
   --palette-neutral-gray-950: #070708;
   /* ── 基礎設定 ── */
-  --foundation-font-name-latin: Roboto;
-  --foundation-font-name-cjk: 'Noto Sans TC';
+  --foundation-font-name-cjk: "Noto Sans TC";
+  --foundation-border-radius-root: 6px;
+  --foundation-border-width-root: 1px;
   --foundation-font-family-sans: var(--foundation-font-name-latin), var(--foundation-font-name-cjk), sans-serif;
-  --foundation-border-radius-root: 6px; /* 想確認綁定在哪個元件 */
-  --foundation-border-width-root: 1px; /* 想確認綁定在哪個元件 */
   --foundation-rounded-0: 0px;
   --foundation-rounded-xs: 2px;
-  --foundation-rounded-sm: 4px;
   --foundation-rounded-default: 4px;
   --foundation-rounded-md: 8px;
   --foundation-rounded-lg: 12px;
   --foundation-rounded-xl: 16px;
-  --foundation-rounded-xxl: 20px;
   --foundation-rounded-pill: 9999px;
   --foundation-rounded-circle: 50%;
+  --foundation-rounded-sm: 4px;
+  --foundation-rounded-xxl: 20px;
+  --foundation-font-name-latin: Roboto;
   --foundation-font-weight-regular: 400;
   --foundation-font-weight-medium: 500;
   --foundation-font-weight-bold: 700;
@@ -154,7 +154,7 @@
   --text-style-component-default-regular-letter-spacing: 0.0071em;
   --text-style-component-small-medium-font-size: 0.875rem;
   --text-style-component-small-medium-font-weight: 500;
-  --text-style-component-small-medium-line-height: 1.5; /* 想確認綁定在哪個元件，如果只有 stacked 就改1 */
+  --text-style-component-small-medium-line-height: 1.5;
   --text-style-component-small-medium-letter-spacing: 0.0071em;
   --text-style-component-small-regular-font-size: 0.875rem;
   --text-style-component-small-regular-font-weight: 400;
@@ -174,21 +174,21 @@
   --text-style-heading-small-line-height: 28px;
   --text-style-heading-xsmall-font-size: 1.125rem;
   --text-style-heading-xsmall-line-height: 26px;
-  --text-style-body-xlarge-font-size: 1.25rem;
-  --text-style-body-xlarge-line-height: 30px;
   --text-style-body-large-font-size: 1.125rem;
   --text-style-body-large-line-height: 28px;
   --text-style-body-default-font-size: 1rem;
   --text-style-body-default-line-height: 24px;
   --text-style-body-small-font-size: 0.875rem;
   --text-style-body-small-line-height: 22px;
+  --text-style-body-xlarge-font-size: 1.25rem;
+  --text-style-body-xlarge-line-height: 30px;
   --text-style-body-xsmall-font-size: 0.75rem;
   --text-style-body-xsmall-line-height: 18px;
   /* ── 主題色(頁面請用這組) ── */
   --color-background: var(--palette-white);
   --color-on-background: var(--palette-black);
   --color-background-secondary: var(--palette-themed-gray-50);
-  --color-on-background-secondary: var(--palette-brand-600);
+  --color-on-background-secondary: var(--palette-brand-700);
   --color-background-tertiary: var(--palette-themed-gray-200);
   --color-on-background-tertiary: var(--palette-brand-700);
   --color-surface: var(--palette-white);
@@ -340,10 +340,11 @@
   --component-VProgress-color-white-text-color: var(--palette-white);
   --component-VProgress-color-white-bg-color: var(--palette-black);
 }
-[data-theme='dark_mode'] {
+[data-theme=dark_mode] {
   --color-background: var(--palette-themed-gray-950);
   --color-on-background: var(--palette-white);
   --color-background-secondary: var(--palette-themed-gray-900);
+  --color-on-background-secondary: var(--palette-brand-500);
   --color-background-tertiary: var(--palette-themed-gray-800);
   --color-on-background-tertiary: var(--palette-brand-500);
   --color-surface: var(--palette-themed-gray-800);
