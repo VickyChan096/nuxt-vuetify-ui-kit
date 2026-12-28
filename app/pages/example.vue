@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { useDisplay, useTheme } from 'vuetify'
+import ToTopButton from '@/components/common/button/ToTopButton.vue'
 import ExampleAlerts from '@/components/example/ExampleAlerts.vue'
 import ExampleButtons from '@/components/example/ExampleButtons.vue'
 import ExampleCheckbox from '@/components/example/ExampleCheckbox.vue'
 import ExampleChips from '@/components/example/ExampleChips.vue'
 import ExampleColors from '@/components/example/ExampleColors.vue'
+import ExampleCombobox from '@/components/example/ExampleCombobox.vue'
 import ExampleDatepicker from '@/components/example/ExampleDatepicker.vue'
 import ExampleFonts from '@/components/example/ExampleFonts.vue'
 import ExampleInput from '@/components/example/ExampleInput.vue'
@@ -31,6 +33,7 @@ const storyGroups = [
       { id: 'input', label: '輸入欄位', icon: 'mdi:form-textbox', component: ExampleInput },
       { id: 'textarea', label: '多行輸入', icon: 'mdi:form-textarea', component: ExampleTextarea },
       { id: 'select', label: '下拉選單', icon: 'mdi:form-dropdown', component: ExampleSelect },
+      { id: 'combobox', label: '下拉輸入', icon: 'mdi:form-select', component: ExampleCombobox },
       { id: 'date', label: '日期', icon: 'mdi:calendar-month', component: ExampleDatepicker },
       { id: 'radio', label: '單選', icon: 'mdi:radiobox-marked', component: ExampleRadio },
       { id: 'checkbox', label: '複選', icon: 'mdi:checkbox-marked-outline', component: ExampleCheckbox },
@@ -43,7 +46,7 @@ const storyGroups = [
   },
 ]
 const stories = storyGroups.flatMap((group) => group.stories)
-const enabledStoryIds = ['font', 'color', 'button', 'input', 'textarea']
+const enabledStoryIds = ['font', 'color', 'button', 'input', 'textarea', 'select', 'combobox']
 const isEnabled = (id: string) => enabledStoryIds.includes(id)
 const enabledStories = stories.filter((story) => isEnabled(story.id))
 
@@ -172,6 +175,7 @@ useSeoMeta({ title: () => `${activeStory.value.label} | UI Kit` })
     <div ref="storyPanel" class="story-panel" role="region" aria-label="元件預覽" tabindex="0">
       <component :is="activeStory.component" :id="activeStory.id" :key="activeStory.id" class="story-preview" />
     </div>
+    <ToTopButton :container="storyPanel" />
   </main>
 </template>
 

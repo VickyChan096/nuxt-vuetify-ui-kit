@@ -25,13 +25,12 @@ const singleRows = [
   'Selected',
   'Indeterminate',
   'Disabled',
-  'Readonly',
   'required',
   'slot',
   'invisible-label',
 ]
 const singleNotes: Record<string, string | undefined> = { required: 'hint' }
-const singleChecked = new Set<string>(['Selected', 'Disabled', 'Readonly'])
+const singleChecked = new Set<string>(['Selected', 'Disabled'])
 const singles = reactive<Record<string, boolean>>(
   Object.fromEntries(singleRows.map((row) => [row, singleChecked.has(row)]))
 )
@@ -41,7 +40,6 @@ const indeterminate = ref(true)
 
 const singleProps = (row: string) => ({
   disabled: row === 'Disabled',
-  readonly: row === 'Readonly',
   required: row === 'required',
   hint: row === 'required' ? '提示文字' : undefined,
   errorMessages: row === 'required' ? singleError.value : undefined,
@@ -58,7 +56,7 @@ function validateSingle() {
 }
 
 const layouts = ['horizontal', 'vertical'] as const
-const groupRows = ['Default', 'Selected', 'Disabled', 'Readonly', 'required', 'select-all', 'slot']
+const groupRows = ['Default', 'Selected', 'Disabled', 'required', 'select-all', 'slot']
 const groupNotes: Record<string, string | undefined> = {
   Default: 'label info',
   required: 'hint',
@@ -72,7 +70,7 @@ const items = [
 ]
 const selectAllItems = [...items, { text: '停用', value: 4, disabled: true }]
 
-const groupChecked = new Set<string>(['Selected', 'Disabled', 'Readonly', 'select-all'])
+const groupChecked = new Set<string>(['Selected', 'Disabled', 'select-all'])
 const matrix = reactive<Record<string, CheckboxValue[] | null | undefined>>(
   Object.fromEntries(
     groupRows.flatMap((row) => layouts.map((layout) => [`${row}-${layout}`, groupChecked.has(row) ? [1, 2] : []]))
@@ -90,7 +88,6 @@ const cellProps = (row: string, layout: string) => ({
   items: row === 'select-all' ? selectAllItems : items,
   selectAll: row === 'select-all',
   disabled: row === 'Disabled',
-  readonly: row === 'Readonly',
   required: row === 'required',
   hint: row === 'required' ? '提示文字' : undefined,
   labelInfo: row === 'Default' ? '滑鼠移上去顯示的說明' : undefined,

@@ -21,8 +21,8 @@ const densities = ['compact', 'comfortable', 'default'] as const
 const labelPositions = ['上方', '行內', '隱藏'] as const
 const labelAligns = ['start', 'end'] as const
 
-const states = ['Default', 'Disabled', 'Readonly'] as const
-const prefilledStates = new Set<string>(['Disabled', 'Readonly'])
+const states = ['Default', 'Disabled'] as const
+const prefilledStates = new Set<string>(['Disabled'])
 const stateValues = reactive<Record<string, string | null | undefined>>(
   Object.fromEntries(
     states.flatMap((state) =>
@@ -57,7 +57,7 @@ const useClearable = ref(false)
 const useRequired = ref(false)
 
 const alignName = ref<string | null>('')
-const alignFields = ['自我介紹', '緊急聯絡人詳細地址說明'] as const
+const alignFields = ['自我介紹', '緊急聯絡人之詳細地址說明'] as const
 const alignValues = reactive<Record<string, string | null>>({})
 const labelWidth = ref<NumberValue>(8)
 const labelAlign = ref<LabelAlign>('start')
@@ -93,7 +93,6 @@ const optionProps = computed(() => ({
 
 const stateProps = (state: string, variant: string) => ({
   disabled: state === 'Disabled',
-  readonly: state === 'Readonly',
   errorMessages: stateErrors.value[`${state}-${variant}`],
 })
 

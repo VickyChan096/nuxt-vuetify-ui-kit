@@ -24,6 +24,7 @@ const listId = useId()
         預設
       </li>
       <li>停用狀態的透明度客製為 <code>--component-VControl-disabled-opacity</code></li>
+      <li>保留 <code>readonly</code> 模式：可看到內容但不能修改，也不顯示清除按鈕</li>
       <li>
         outlined 的左右內距客製為
         <code>--component-Common-details-padding-inline</code>：文字左側，以及有前、後圖示時圖示外側的距離

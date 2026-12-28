@@ -59,7 +59,8 @@ const displayLabel = (text: string) => text.replaceAll('-', ' ')
                 :aria-label="controlsOpen ? '收合調整選項' : '展開調整選項'"
                 :aria-expanded="controlsOpen"
                 :aria-controls="controlsId"
-                variant="flat"
+                :variant="controlsOpen ? 'flat' : 'tonal'"
+                :color="controlsOpen ? 'primary' : 'primary-emphasis'"
                 class="controls-toggle"
                 @click="controlsOpen = !controlsOpen"
               />
@@ -103,7 +104,8 @@ const displayLabel = (text: string) => text.replaceAll('-', ' ')
           :aria-label="controlsOpen ? '收合調整選項' : '展開調整選項'"
           :aria-expanded="controlsOpen"
           :aria-controls="controlsId"
-          variant="flat"
+          :variant="controlsOpen ? 'flat' : 'tonal'"
+          :color="controlsOpen ? 'primary' : 'primary-emphasis'"
           class="controls-toggle"
           @click="controlsOpen = !controlsOpen"
         />
