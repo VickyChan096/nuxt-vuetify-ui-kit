@@ -115,7 +115,6 @@ const passwordRules = [
     <template #head>
       <ul class="showcase-notes showcase-text-body">
         <li>輸入值會自動去掉前後空白</li>
-        <li>未設定 <code>placeholder</code> 時，自動顯示「輸入」加上標籤文字</li>
         <li><code>type="number"</code> 時，超出 <code>min</code>、<code>max</code> 的值會自動改成上下限，可以清空</li>
       </ul>
       <ShowcaseFieldNotes />
@@ -256,6 +255,9 @@ const passwordRules = [
           :label="field"
           :density="alignDensity"
           inline-label
+          hint="提示文字"
+          error-messages="錯誤訊息"
+          unit="單位"
         />
       </div>
     </ShowcaseCard>

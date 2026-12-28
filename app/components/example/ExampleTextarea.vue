@@ -14,10 +14,12 @@ import { isRequired } from '@/utils/common/form/isRequired'
 type NumberValue = string | number | null
 type Density = (typeof densities)[number]
 type LabelPosition = (typeof labelPositions)[number]
+type LabelAlign = (typeof labelAligns)[number]
 
 const variants = ['outlined', 'underlined'] as const
 const densities = ['compact', 'comfortable', 'default'] as const
 const labelPositions = ['上方', '行內', '隱藏'] as const
+const labelAligns = ['start', 'end'] as const
 
 const states = ['Default', 'Disabled', 'Readonly'] as const
 const prefilledStates = new Set<string>(['Disabled', 'Readonly'])
@@ -44,9 +46,9 @@ const prependIconName = ref<string | null>('mdi:account')
 const useAppendIcon = ref(false)
 const appendIconName = ref<string | null>('mdi:magnify')
 const appendIconLabel = ref<string | null>('搜尋')
-const rows = ref<NumberValue>(2)
+const rows = ref<NumberValue>(5)
 const useAutoGrow = ref(false)
-const maxRows = ref<NumberValue>(5)
+const maxRows = ref<NumberValue>(8)
 const useUnit = ref(false)
 const unitText = ref<string | null>('單位')
 const useCounter = ref(false)
@@ -54,11 +56,18 @@ const maxlength = ref<NumberValue>(20)
 const useClearable = ref(false)
 const useRequired = ref(false)
 
+const alignName = ref<string | null>('')
+const alignFields = ['自我介紹', '緊急聯絡人詳細地址說明'] as const
+const alignValues = reactive<Record<string, string | null>>({})
+const labelWidth = ref<NumberValue>(8)
+const labelAlign = ref<LabelAlign>('start')
+const alignDensity = ref<Density>('compact')
+
 const requiredMessage = ref<string | null>(String(isRequired('')))
 
 const enabledText = (enabled: boolean, text: string | null) => (enabled ? text?.trim() || undefined : undefined)
 const enabledNumber = (enabled: boolean, value: NumberValue) => (enabled && value ? Number(value) : undefined)
-const maxRowsMin = computed(() => Number(rows.value) || 2)
+const maxRowsMin = computed(() => Number(rows.value) || 5)
 
 const labelPositionProps = computed(() => ({
   inlineLabel: labelPosition.value === '行內',
@@ -110,13 +119,12 @@ function validateStates() {
   <ShowcaseSection title="多行輸入 Textarea">
     <template #head>
       <ul class="showcase-notes showcase-text-body">
-        <li>未設定 <code>placeholder</code> 時，自動顯示「輸入」加上標籤文字</li>
-        <li><code>rows</code> 設定預設行數，未設定時為 2 行</li>
+        <li><code>rows</code> 設定預設行數，未設定時為 5 行</li>
         <li><code>auto-grow</code> 時欄位隨內容長高，<code>max-rows</code> 為長高的上限，超過後在欄位內捲動</li>
         <li>
           <code>counter</code> 為客製功能（Vuetify 原生的字數與錯誤訊息同一列，有 hint 時會與 hint
-          分開，所以未使用）：顯示字數，有 <code>maxlength</code> 時顯示「字數 / 上限」；沒有 hint
-          時與錯誤訊息同一列，有 hint 時與 hint 同一列、排在錯誤訊息下方；文字樣式與 hint 相同
+          分開，所以未使用）：顯示字數，有 <code>maxlength</code> 時顯示「字數 / 上限」；靠右顯示，有 hint 時跟 hint
+          同一列，沒有 hint 時跟錯誤訊息同一列；文字樣式與 hint 相同
         </li>
       </ul>
       <ShowcaseFieldNotes />
@@ -273,6 +281,48 @@ function validateStates() {
           />
         </div>
       </template>
+    </ShowcaseCard>
+
+    <ShowcaseCard title="行內標籤多欄位對齊" span="full">
+      <template #controls>
+        <ShowcaseControlRow label="Label width">
+          <div class="number-input">
+            <BaseInput v-model="labelWidth" label="欄寬" type="number" :min="0" unit="rem" invisible-label clearable />
+          </div>
+        </ShowcaseControlRow>
+        <ShowcaseRadioGroup v-model="labelAlign" label="Label align" :options="labelAligns" />
+        <ShowcaseRadioGroup v-model="alignDensity" label="Density" :options="densities" />
+      </template>
+      <div
+        class="align-demo"
+        :style="{
+          '--field-label-width': labelWidth ? `${labelWidth}rem` : undefined,
+          '--field-label-align': labelAlign,
+        }"
+      >
+        <BaseInput
+          v-model="alignName"
+          label="姓名"
+          :density="alignDensity"
+          inline-label
+          hint="提示文字"
+          error-messages="錯誤訊息"
+          unit="單位"
+        />
+        <BaseTextarea
+          v-for="field in alignFields"
+          :key="field"
+          v-model="alignValues[field]"
+          :label="field"
+          :density="alignDensity"
+          inline-label
+          hint="提示文字"
+          error-messages="錯誤訊息"
+          unit="單位"
+          counter
+          :maxlength="100"
+        />
+      </div>
     </ShowcaseCard>
   </ShowcaseSection>
 </template>

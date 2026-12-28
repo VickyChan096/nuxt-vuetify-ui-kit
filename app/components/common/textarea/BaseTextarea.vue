@@ -5,6 +5,8 @@ import FieldWrap from '@/components/common/form/FieldWrap.vue'
 import TooltipBubble from '@/components/common/tooltip/TooltipBubble.vue'
 import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldMetrics'
 
+defineOptions({ inheritAttrs: false })
+
 const emit = defineEmits<{
   (e: 'focus' | 'blur', value: string | null | undefined): void
   (e: 'click:append-inner'): void
@@ -29,7 +31,6 @@ const props = withDefaults(
     maxRows?: number
     counter?: boolean
     maxlength?: number
-    minlength?: number
     required?: boolean
     disabled?: boolean
     readonly?: boolean
@@ -51,10 +52,9 @@ const props = withDefaults(
     prependInnerIcon: undefined,
     appendInnerIcon: undefined,
     appendInnerIconLabel: undefined,
-    rows: 2,
+    rows: 5,
     maxRows: undefined,
     maxlength: undefined,
-    minlength: undefined,
     errorMessages: undefined,
     hideDetails: true,
     unit: undefined,
@@ -63,6 +63,11 @@ const props = withDefaults(
 )
 const model = defineModel<string | null>()
 const slots = useSlots()
+const attrs = useAttrs()
+const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
+const inputAttrs = computed(() =>
+  Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'))
+)
 
 const generatedId = useId()
 const innerId = computed(() => props.id || generatedId)
@@ -105,6 +110,7 @@ function blur() {
 
 <template>
   <FieldWrap
+    v-bind="rootAttrs"
     :label="label"
     :inline-label="inlineLabel && !invisibleLabel"
     :column="column"
@@ -128,6 +134,7 @@ function blur() {
         <slot />
       </TooltipBubble>
       <VTextarea
+        v-bind="inputAttrs"
         :id="innerId"
         v-model="model"
         :placeholder="placeholderText"
@@ -139,7 +146,6 @@ function blur() {
         :auto-grow="autoGrow"
         :max-rows="maxRows"
         :maxlength="maxlength"
-        :minlength="minlength"
         :disabled="disabled"
         :readonly="readonly"
         :clearable="clearable && !readonly && !disabled"
