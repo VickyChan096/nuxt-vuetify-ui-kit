@@ -5,6 +5,8 @@ import FieldWrap from '@/components/common/form/FieldWrap.vue'
 import TooltipBubble from '@/components/common/tooltip/TooltipBubble.vue'
 import { fieldDensity, fieldTextTop } from '@/utils/common/form/fieldMetrics'
 
+defineOptions({ inheritAttrs: false })
+
 const emit = defineEmits<{
   (e: 'focus' | 'blur', value: number | string | null | undefined): void
   (e: 'click:append-inner'): void
@@ -26,7 +28,6 @@ const props = withDefaults(
     appendInnerIcon?: string
     appendInnerIconLabel?: string
     maxlength?: number
-    minlength?: number
     max?: number
     min?: number
     autocomplete?: string
@@ -54,7 +55,6 @@ const props = withDefaults(
     appendInnerIcon: undefined,
     appendInnerIconLabel: undefined,
     maxlength: undefined,
-    minlength: undefined,
     max: undefined,
     min: undefined,
     autocomplete: 'off',
@@ -67,6 +67,11 @@ const props = withDefaults(
 )
 const model = defineModel<number | string | null>()
 const slots = useSlots()
+const attrs = useAttrs()
+const rootAttrs = computed(() => ({ class: attrs.class, style: attrs.style }))
+const inputAttrs = computed(() =>
+  Object.fromEntries(Object.entries(attrs).filter(([key]) => key !== 'class' && key !== 'style'))
+)
 
 const generatedId = useId()
 const innerId = computed(() => props.id || generatedId)
@@ -104,6 +109,7 @@ function updateValue(value: number | string | null | undefined) {
 
 <template>
   <FieldWrap
+    v-bind="rootAttrs"
     :label="label"
     :inline-label="inlineLabel && !invisibleLabel"
     :column="column"
@@ -124,6 +130,7 @@ function updateValue(value: number | string | null | undefined) {
         <slot />
       </TooltipBubble>
       <VTextField
+        v-bind="inputAttrs"
         :id="innerId"
         v-model.trim="model"
         :placeholder="placeholderText"
@@ -133,7 +140,6 @@ function updateValue(value: number | string | null | undefined) {
         color="primary"
         :prepend-inner-icon="prependInnerIcon"
         :maxlength="maxlength"
-        :minlength="minlength"
         :max="max"
         :min="min"
         :autocomplete="autocomplete"

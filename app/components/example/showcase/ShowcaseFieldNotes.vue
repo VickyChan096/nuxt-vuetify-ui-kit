@@ -17,6 +17,7 @@ const listId = useId()
     </button>
     <ul v-show="isOpen" :id="listId" class="showcase-notes showcase-text-body">
       <li>元件不做驗證：由頁面檢查後，把錯誤文字傳給 <code>error-messages</code></li>
+      <li>未設定 <code>placeholder</code> 時，自動顯示動作文字加上標籤文字</li>
       <li>樣式由 <code>variant</code> 控制：outlined、underlined；underlined 固定使用 compact</li>
       <li>
         框線透明度客製：一般狀態改用 <code>--component-VControl-outline-opacity</code>；滑過、聚焦、錯誤時維持 Vuetify
@@ -47,7 +48,7 @@ const listId = useId()
       <li>標籤有三種位置：上方（預設）、行內、隱藏（畫面上不顯示，報讀軟體仍會念出）</li>
       <li>
         多個行內標籤要對齊時，在外層設 <code>--field-label-width</code> 統一欄寬、<code>--field-label-align</code>
-        控制靠左或靠右；標籤換行時會在欄位高度內垂直置中
+        控制靠左或靠右；標籤與第一行文字垂直置中對齊，換行時從欄位頂端往下延伸
       </li>
       <li>
         說明文字有三種：<code>hint</code> 固定顯示在欄位下方、<code>tooltip</code> 聚焦時顯示、<code>label-info</code>
