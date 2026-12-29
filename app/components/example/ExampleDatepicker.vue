@@ -136,6 +136,7 @@ const alignDensity = ref<Density>('compact')
         <li><code>v-model</code> 一律為西元，例如 <code>2026-01-10T00:00:00+08:00</code></li>
         <li><code>multiple</code>、<code>range</code> 時值為陣列；<code>range</code> 選完起訖兩天才更新</li>
         <li>可直接打字：2026/1/10、2026-01-10、20260110；民國模式為 115/1/10、1150110</li>
+        <li>觸控裝置點欄位時不跳鍵盤，從月曆選日期；年份、時間仍可在月曆上輸入</li>
         <li>離開欄位或按 Enter 時套用，格式不對或超出範圍會還原成原本的值</li>
         <li>月曆上方可直接輸入年份，或用上下箭頭調整；在欄位按 ↓ 可用鍵盤操作月曆</li>
         <li><code>enable-time</code> 加上時間；<code>month-plugin</code> 只選月份，值為該月 1 日</li>

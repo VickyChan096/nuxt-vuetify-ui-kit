@@ -6,7 +6,10 @@ export type ChangelogEntry = {
 export const changelog: ChangelogEntry[] = [
   {
     date: '2026-12-29',
-    items: ['BaseDatepicker 新增 native-on-mobile：手機可改用原生日期選擇器，預設關閉'],
+    items: [
+      'BaseDatepicker 新增 native-on-mobile：手機可改用原生日期選擇器，預設關閉',
+      'BaseDatepicker 在手機點欄位時不跳鍵盤，避免擋住月曆；月份箭頭改為白色',
+    ],
   },
   {
     date: '2026-12-28',
