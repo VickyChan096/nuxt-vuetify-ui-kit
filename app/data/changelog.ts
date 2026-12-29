@@ -11,6 +11,7 @@ export const changelog: ChangelogEntry[] = [
       'BaseDatepicker 新增 disable：指定不能選的日期',
       'BaseDatepicker 新增 prepend-inner-icon；多選、區間拉成個別範例',
       '月曆樣式調整：年份與時間的上下箭頭加大並統一，月份改為膠囊形；修正打字輸入月份區間時的標示',
+      '修正 BaseDatepicker：月份多選可在月曆上累加與取消；只選月份時，enable、disable 以整個月判斷；切換成唯讀後不能再打字',
       'BaseDatepicker 在手機點欄位時不跳鍵盤，避免擋住月曆；月份箭頭改為白色',
     ],
   },
