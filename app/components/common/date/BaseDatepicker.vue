@@ -26,9 +26,9 @@ type DateValue = string | string[] | null
  * 日期欄位，可打字也可從月曆（flatpickr）選。欄位參數與 BaseInput 一致，另有：
  * - mode：single（預設）v-model 為字串；range 為 [起, 迄]，選完兩個日期才更新；multiple 為多個日期
  * - use-roc-year：欄位與月曆以民國年顯示、輸入（v-model 仍為西元）
- * - min-date、max-date：可選範圍（含當天）；enable：只開放指定的日期
+ * - min-date、max-date：可選範圍（含當天）；enable：只開放指定的日期；disable：指定的日期不能選
  * - enable-time：加上時間；month-plugin：只選月份（v-model 為該月 1 日）
- * - native-on-mobile：觸控裝置改用手機原生選擇器；民國年、range、multiple、有 enable 時仍用 flatpickr
+ * - native-on-mobile：觸控裝置改用手機原生選擇器；民國年、range、multiple、有 enable 或 disable 時仍用 flatpickr
  * v-model 為含時區的 ISO 字串（2026-01-10T00:00:00+08:00），傳入 2026-01-10 也可以。
  * 觸控裝置點欄位時不跳鍵盤（鍵盤會擋住月曆），從月曆選。
  * 打字在離開欄位或按 Enter 時套用；格式不對或超出範圍會還原成原本的值。
@@ -52,11 +52,13 @@ const props = withDefaults(
     minDate?: string | null
     maxDate?: string | null
     enable?: (string | Date | ((date: Date) => boolean))[]
+    disable?: (string | Date | ((date: Date) => boolean))[]
     enableTime?: boolean
     monthPlugin?: boolean
     nativeOnMobile?: boolean
     variant?: 'outlined' | 'underlined'
     density?: 'compact' | 'comfortable' | 'default'
+    prependInnerIcon?: string
     required?: boolean
     disabled?: boolean
     readonly?: boolean
@@ -77,8 +79,10 @@ const props = withDefaults(
     minDate: undefined,
     maxDate: undefined,
     enable: undefined,
+    disable: undefined,
     variant: 'outlined',
     density: 'compact',
+    prependInnerIcon: undefined,
     errorMessages: undefined,
     hideDetails: true,
     unit: undefined,
@@ -100,6 +104,7 @@ const useNative = computed(
     isTouch.value &&
     props.mode === 'single' &&
     !props.enable &&
+    !props.disable &&
     !props.useRocYear &&
     !props.disabled &&
     !props.readonly
@@ -178,18 +183,22 @@ function setDates(values: Date[]) {
   showDates(sorted)
 }
 
-// enable 的字串（2026-01-10）轉成當地日期
-const enabledRules = computed(() =>
-  (props.enable ?? [() => true])
+// 規則裡的字串（2026-01-10）轉成當地日期
+const toRules = (rules: NonNullable<typeof props.enable>) =>
+  rules
     .map((rule) => (typeof rule === 'string' ? fromModelText(rule, 'date') : rule))
     .filter((rule) => rule !== undefined)
-)
+const enabledRules = computed(() => toRules(props.enable ?? [() => true]))
+const disabledRules = computed(() => toRules(props.disable ?? []))
+
+const matchesRule = (rules: ReturnType<typeof toRules>, date: Date) =>
+  rules.some((rule) => (typeof rule === 'function' ? rule(date) : rule.toDateString() === date.toDateString()))
+// flatpickr 有 enable 時會忽略 disable，所以合併成一個條件傳給它的 enable
+const isSelectable = (date: Date) => matchesRule(enabledRules.value, date) && !matchesRule(disabledRules.value, date)
 
 function isAllowed(date: Date) {
   if ((min.value && date < min.value) || (max.value && date > max.value)) return false
-  return enabledRules.value.some((rule) =>
-    typeof rule === 'function' ? rule(date) : rule.toDateString() === date.toDateString()
-  )
+  return isSelectable(date)
 }
 
 function parseText(value: string) {
@@ -296,12 +305,16 @@ function keepNativeKeys(element: HTMLElement) {
   })
 }
 
-// 只選月份的外掛不會跟著打字、年份輸入更新，自己標示已選取與不可選的月份
+// 只選月份的外掛不會跟著打字、年份輸入更新，自己標示已選取、區間與不可選的月份
 function refreshMonths(instance: flatpickr.Instance) {
+  const [start, end] = props.mode === 'range' ? instance.selectedDates : []
   instance.calendarContainer.querySelectorAll('.flatpickr-monthSelect-month').forEach((element, index) => {
     const month = new Date(instance.currentYear, index, 1)
     const isSelected = instance.selectedDates.some((date) => date.getTime() === month.getTime())
     element.classList.toggle('selected', isSelected)
+    element.classList.toggle('startRange', month.getTime() === start?.getTime())
+    element.classList.toggle('endRange', month.getTime() === end?.getTime())
+    element.classList.toggle('inRange', Boolean(start && end && month > start && month < end))
     element.classList.toggle('flatpickr-disabled', !isAllowed(month))
   })
 }
@@ -336,7 +349,7 @@ function createFlatpickr() {
     defaultDate: dates.value,
     minDate: min.value,
     maxDate: max.value,
-    enable: enabledRules.value,
+    enable: [isSelectable],
     enableTime: props.enableTime,
     time_24hr: true,
     defaultHour: 0,
@@ -402,13 +415,13 @@ watch(
   { flush: 'post' }
 )
 // 可選範圍變動時同步（例：迄日下限跟著起日）
-watch([min, max, enabledRules], () => {
+watch([min, max, enabledRules, disabledRules], () => {
   const instance = flatpickrInstance.value
   if (!instance) return
   isSyncing = true
   instance.set('minDate', min.value)
   instance.set('maxDate', max.value)
-  instance.set('enable', enabledRules.value)
+  instance.set('enable', [isSelectable])
   isSyncing = false
   showDates(dates.value)
 })
@@ -537,6 +550,7 @@ function clear() {
         :variant="variant"
         :density="computedDensity"
         color="primary"
+        :prepend-inner-icon="prependInnerIcon"
         autocomplete="off"
         :disabled="disabled"
         :readonly="readonly"

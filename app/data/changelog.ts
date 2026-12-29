@@ -8,6 +8,9 @@ export const changelog: ChangelogEntry[] = [
     date: '2026-12-29',
     items: [
       'BaseDatepicker 新增 native-on-mobile：手機可改用原生日期選擇器，預設關閉',
+      'BaseDatepicker 新增 disable：指定不能選的日期',
+      'BaseDatepicker 新增 prepend-inner-icon；多選、區間拉成個別範例',
+      '月曆樣式調整：年份與時間的上下箭頭加大並統一，月份改為膠囊形；修正打字輸入月份區間時的標示',
       'BaseDatepicker 在手機點欄位時不跳鍵盤，避免擋住月曆；月份箭頭改為白色',
     ],
   },
