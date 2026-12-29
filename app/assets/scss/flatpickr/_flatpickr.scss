@@ -1,73 +1,80 @@
-// flatpickr 月曆樣式，顏色跟著 token（含深色模式）。
-// .base-calendar 由 BaseDatepicker 加上，提高優先度以蓋過 flatpickr.css，不需要 !important
-.flatpickr-calendar.base-calendar {
-  // 滑過與區間的底色；由主色混出來，深色模式才看得出區間
-  --calendar-highlight: color-mix(in srgb, var(--color-primary) 20%, var(--color-surface));
+@use '../preprocess' as tokens;
 
-  border: var(--foundation-border-width-root) solid var(--color-stroke-light);
-  border-radius: var(--foundation-rounded-md);
+.flatpickr-calendar.base-calendar {
+  --calendar-highlight: color-mix(in srgb, var(--color-primary) 20%, var(--color-surface));
+  --calendar-stroke: color-mix(in srgb, var(--color-stroke-light) 60%, var(--color-surface));
+
   background: var(--color-surface);
   box-shadow: 0 0.25rem 1rem rgb(0 0 0 / 16%);
-  color: var(--color-text-primary);
   overflow: hidden;
-
-  // 彈出層（Dialog 為 2400 起）之上
   z-index: 9999;
 
-  // 移除小三角
   &::before,
   &::after {
     content: none;
   }
 
-  // ── 上方：年、月、左右箭頭 ──
   .flatpickr-months {
-    align-items: center;
-    padding-block: 0.5rem;
+    padding-block: 0.3125rem;
     background-color: var(--color-primary);
+  }
 
-    .flatpickr-month {
-      block-size: 2.25rem;
-      color: var(--color-on-primary);
-      fill: var(--color-on-primary);
+  .flatpickr-month {
+    block-size: 2.5rem;
+    color: var(--color-on-primary);
+  }
+
+  .flatpickr-prev-month,
+  .flatpickr-next-month {
+    top: 0.5rem;
+    display: flex;
+    fill: var(--color-on-primary);
+
+    &:hover svg {
+      fill: inherit;
+      opacity: 0.7;
     }
 
-    .flatpickr-prev-month,
-    .flatpickr-next-month {
-      top: 0.5rem;
-      display: flex;
-      align-items: center;
-      block-size: 2.25rem;
-      padding: 0 0.875rem;
-      color: var(--color-on-primary);
-      fill: var(--color-on-primary);
-
-      &:hover svg {
-        fill: currentcolor;
-        opacity: 0.7;
-      }
-
-      &.flatpickr-disabled {
-        display: none;
-      }
+    &.flatpickr-disabled {
+      display: none;
     }
   }
 
-  // 年在前、月在後
   .flatpickr-current-month {
     display: flex;
     flex-direction: row-reverse;
     align-items: center;
     justify-content: center;
-    gap: 0.25rem;
     block-size: 100%;
     padding: 0;
-    font-size: var(--text-style-body-large-font-size);
+    font-size: 1.125rem;
+
+    .calendar-era {
+      order: 1;
+    }
+
+    .numInputWrapper {
+      inline-size: 4.5rem;
+      block-size: 2.5rem;
+    }
+
+    .calendar-era + .numInputWrapper {
+      inline-size: 4rem;
+    }
+
+    input.cur-year {
+      block-size: 100%;
+      padding: 0 1.875rem 0 0;
+      text-align: end;
+
+      &[disabled] {
+        color: inherit;
+      }
+    }
 
     .flatpickr-monthDropdown-months {
-      margin: 0;
+      margin: 0 0 0 2rem;
       padding: 0.25rem 1.25rem 0.25rem 0.25rem;
-      // 自己畫箭頭：iOS 內建的箭頭固定是黑色
       appearance: none;
       background-image:
         linear-gradient(45deg, transparent 50%, currentcolor 50%),
@@ -80,139 +87,71 @@
       font-weight: 400;
 
       &:hover {
-        background-color: rgb(255 255 255 / 12%);
-      }
-
-      &:focus-visible {
-        outline: 2px solid currentcolor;
-      }
-
-      .flatpickr-monthDropdown-month {
-        background-color: var(--color-surface);
-        color: var(--color-text-primary);
+        background-color: transparent;
       }
     }
 
-    .numInputWrapper {
-      inline-size: 4.5rem;
+    .flatpickr-monthDropdown-months .flatpickr-monthDropdown-month {
+      background-color: var(--color-surface);
+      color: var(--color-text-primary);
+    }
+  }
 
-      &:hover {
-        background: rgb(255 255 255 / 12%);
-      }
-
-      span {
-        border-color: rgb(255 255 255 / 30%);
-        opacity: 1;
-
-        &.arrowUp::after {
-          border-bottom-color: var(--color-on-primary);
-        }
-
-        &.arrowDown::after {
-          border-top-color: var(--color-on-primary);
-        }
-      }
+  .flatpickr-current-month,
+  .flatpickr-time {
+    .numInputWrapper:hover {
+      background: none;
     }
 
-    input.cur-year {
-      padding: 0.25rem 1.25rem 0.25rem 0.25rem;
-      font-weight: 400;
+    .numInputWrapper span {
+      inline-size: 1.5rem;
+      opacity: 1;
 
-      &:focus-visible {
-        outline: 2px solid currentcolor;
+      &:hover,
+      &:active {
+        background: none;
       }
 
-      &[disabled],
-      &[disabled]:hover {
-        color: inherit;
+      &::after {
+        top: 50%;
+        left: 50%;
+        border-width: 7px 6px;
+        transform: translate(-50%, -50%);
+      }
+
+      &:hover::after {
+        opacity: 0.7;
       }
     }
   }
 
-  // row-reverse 之下 DOM 順序在年份前面的「民國」要排到最左邊
-  .calendar-era {
-    order: 1;
+  .flatpickr-current-month .numInputWrapper span {
+    border-color: color-mix(in srgb, var(--color-on-primary) 40%, transparent);
+
+    &.arrowUp::after {
+      border-bottom-color: var(--color-on-primary);
+    }
+
+    &.arrowDown::after {
+      border-top-color: var(--color-on-primary);
+    }
   }
 
-  // ── 日期 ──
   .flatpickr-weekdays {
     block-size: 2.25rem;
   }
 
   span.flatpickr-weekday {
-    color: var(--color-text-secondary);
-    font-weight: 500;
-  }
-
-  .flatpickr-innerContainer,
-  .flatpickr-rContainer,
-  .flatpickr-days,
-  .dayContainer {
-    inline-size: 100%;
-    min-inline-size: 0;
-    max-inline-size: none;
+    @include tokens.component-text-style('component-small-regular');
+    color: var(--color-on-surface);
   }
 
   .flatpickr-days {
     padding-block-end: 0.25rem;
   }
 
-  .flatpickr-day,
-  .flatpickr-monthSelect-month {
-    color: var(--color-text-primary);
-
-    &:hover,
-    &:focus,
-    &.inRange,
-    &.today.inRange {
-      border-color: var(--calendar-highlight);
-      background: var(--calendar-highlight);
-      color: var(--color-text-primary);
-    }
-
-    &.today {
-      border-color: var(--color-primary);
-    }
-
-    &:focus-visible {
-      outline: var(--focus-visible);
-      outline-offset: 1px;
-      z-index: 1;
-    }
-
-    &.prevMonthDay,
-    &.nextMonthDay {
-      color: var(--color-text-placeholder);
-    }
-
-    &.flatpickr-disabled,
-    &.flatpickr-disabled:hover {
-      border-color: transparent;
-      background: none;
-      color: var(--color-text-placeholder);
-      opacity: 0.5;
-    }
-
-    &.selected,
-    &.startRange,
-    &.endRange,
-    &.selected:hover,
-    &.selected:focus {
-      border-color: var(--color-primary);
-      background: var(--color-primary);
-      color: var(--color-on-primary);
-    }
-  }
-
-  .flatpickr-day.inRange {
-    box-shadow:
-      -5px 0 0 var(--calendar-highlight),
-      5px 0 0 var(--calendar-highlight);
-  }
-
-  // 區間只有相鄰兩天時，補滿頭尾之間的空隙
-  .flatpickr-day.startRange + .endRange:not(:nth-child(7n + 1)) {
-    box-shadow: -10px 0 0 var(--color-primary);
+  .flatpickr-rContainer {
+    inline-size: 100%;
   }
 
   .flatpickr-monthSelect-months {
@@ -226,11 +165,75 @@
   .flatpickr-monthSelect-month {
     inline-size: auto;
     margin: 0;
+
+    &:not(.inRange, .startRange, .endRange) {
+      border-radius: 50px;
+    }
   }
 
-  // ── 下方：時間 ──
+  .flatpickr-day,
+  .flatpickr-monthSelect-month {
+    color: var(--color-text-primary);
+
+    &:hover,
+    &:focus {
+      border-color: var(--color-primary);
+      background: var(--color-surface);
+      color: var(--color-primary);
+    }
+
+    &.inRange,
+    &.today.inRange {
+      border-color: var(--calendar-highlight);
+      background: var(--calendar-highlight);
+      box-shadow:
+        -5px 0 0 var(--calendar-highlight),
+        5px 0 0 var(--calendar-highlight);
+      color: var(--color-text-primary);
+    }
+
+    &.prevMonthDay,
+    &.nextMonthDay {
+      color: var(--color-text-placeholder);
+    }
+
+    &.flatpickr-disabled {
+      border-color: transparent;
+      color: var(--color-text-placeholder);
+      opacity: 0.5;
+    }
+
+    &.selected,
+    &.startRange,
+    &.endRange {
+      border-color: var(--color-primary);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: -1px;
+      z-index: 1;
+    }
+
+    &.selected:focus-visible,
+    &.startRange:focus-visible,
+    &.endRange:focus-visible {
+      outline-offset: 1px;
+    }
+  }
+
+  .flatpickr-day.startRange + .endRange:not(:nth-child(7n + 1)) {
+    box-shadow: -10px 0 0 var(--color-primary);
+  }
+
+  .flatpickr-monthSelect-month.startRange + .endRange:not(:nth-child(3n + 1)) {
+    box-shadow: -5px 0 0 var(--color-primary);
+  }
+
   &.hasTime .flatpickr-time {
-    border-block-start: 1px solid var(--color-stroke-light);
+    border-block-start: 1px solid var(--calendar-stroke);
   }
 
   .flatpickr-time {
@@ -239,15 +242,21 @@
       color: var(--color-text-primary);
     }
 
-    input:hover,
-    input:focus,
-    .numInputWrapper:hover {
-      background: var(--calendar-highlight);
+    input {
+      font-weight: 400;
+
+      &:hover,
+      &:focus {
+        background: none;
+      }
     }
 
     .numInputWrapper span {
-      border-color: var(--color-stroke-light);
-      opacity: 1;
+      border-color: var(--calendar-stroke);
+
+      &.arrowUp {
+        border-block-start: 0;
+      }
 
       &.arrowUp::after {
         border-bottom-color: var(--color-text-primary);
