@@ -24,6 +24,13 @@ export function toModelText(date: Date) {
   return dayjs(date).format()
 }
 
+const nativeFormats: Record<DateKind, string> = { date: 'YYYY-MM-DD', month: 'YYYY-MM', datetime: 'YYYY-MM-DDTHH:mm' }
+
+/** Date → 瀏覽器原生日期欄位的 value、min、max */
+export function toNativeText(date: Date | undefined, kind: DateKind) {
+  return date ? dayjs(date).format(nativeFormats[kind]) : undefined
+}
+
 /** Date → 欄位顯示文字：2026/01/10、115/01/10、115/01、115/01/10 14:30 */
 export function formatDateText(date: Date, kind: DateKind, useRocYear: boolean) {
   const year = date.getFullYear() - (useRocYear ? ROC_OFFSET : 0)

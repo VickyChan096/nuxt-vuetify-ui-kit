@@ -17,6 +17,7 @@ import {
   fromModelText,
   parseDateText,
   toModelText,
+  toNativeText,
 } from '@/utils/common/date/dateText'
 
 type DateValue = string | string[] | null
@@ -27,6 +28,7 @@ type DateValue = string | string[] | null
  * - use-roc-year：欄位與月曆以民國年顯示、輸入（v-model 仍為西元）
  * - min-date、max-date：可選範圍（含當天）；enable：只開放指定的日期
  * - enable-time：加上時間；month-plugin：只選月份（v-model 為該月 1 日）
+ * - native-on-mobile：觸控裝置改用手機原生選擇器；民國年、range、multiple、有 enable 時仍用 flatpickr
  * v-model 為含時區的 ISO 字串（2026-01-10T00:00:00+08:00），傳入 2026-01-10 也可以。
  * 打字在離開欄位或按 Enter 時套用；格式不對或超出範圍會還原成原本的值。
  * 驗證由頁面負責，錯誤用 error-messages 傳入。
@@ -51,6 +53,7 @@ const props = withDefaults(
     enable?: (string | Date | ((date: Date) => boolean))[]
     enableTime?: boolean
     monthPlugin?: boolean
+    nativeOnMobile?: boolean
     variant?: 'outlined' | 'underlined'
     density?: 'compact' | 'comfortable' | 'default'
     required?: boolean
@@ -88,6 +91,21 @@ const generatedId = useId()
 const innerId = computed(() => props.id || generatedId)
 const hintId = computed(() => `${innerId.value}-hint`)
 
+// 觸控裝置要等掛載後才知道，避免與伺服器產生的畫面不一致
+const isTouch = ref(false)
+const useNative = computed(
+  () =>
+    props.nativeOnMobile &&
+    isTouch.value &&
+    props.mode === 'single' &&
+    !props.enable &&
+    !props.useRocYear &&
+    !props.disabled &&
+    !props.readonly
+)
+// 用原生選擇器時，標籤改指向原生欄位，文字欄位只負責顯示
+const textId = computed(() => (useNative.value ? `${innerId.value}-text` : innerId.value))
+
 const textTop = computed(() => fieldTextTop(props.variant, props.density))
 const hasTooltip = computed(() => Boolean(props.tooltip || slots.default))
 const tooltipVisible = ref(false)
@@ -105,7 +123,7 @@ const placeholderText = computed(() => {
 const computedDensity = computed(() => fieldDensity(props.variant, props.density))
 const computedHideDetails = computed(() => !props.errorMessages && props.hideDetails)
 const describedBy = computed(() => {
-  const ids = [props.errorMessages ? `${innerId.value}-messages` : undefined, props.hint ? hintId.value : undefined]
+  const ids = [props.errorMessages ? `${textId.value}-messages` : undefined, props.hint ? hintId.value : undefined]
   return ids.filter(Boolean).join(' ') || undefined
 })
 
@@ -239,8 +257,8 @@ function onCalendarClose(selected: Date[]) {
 function createYearProxy(instance: flatpickr.Instance) {
   const original = instance.currentYearElement
   const wrapper = original.parentElement
-  const proxy = original.cloneNode()
-  if (!wrapper || !(proxy instanceof HTMLInputElement)) return
+  const proxy = original.cloneNode() as HTMLInputElement
+  if (!wrapper) return
   const offset = props.useRocYear ? ROC_OFFSET : 0
   function showYear() {
     proxy.value = String(instance.currentYear - offset)
@@ -301,9 +319,10 @@ function positionInDialog(instance: flatpickr.Instance, container: Element) {
 }
 
 function createFlatpickr() {
-  const input = document.getElementById(innerId.value)
+  const input = document.getElementById(textId.value)
   if (!(input instanceof HTMLInputElement)) return
   inputRef.value = input
+  if (useNative.value) return
   const field = input.closest<HTMLElement>('.v-field')
   const dialog = input.closest<HTMLElement>('.v-overlay__content')
   const ariaDateFormat = 'label'
@@ -364,6 +383,7 @@ function commitTime(event: PointerEvent) {
 
 onMounted(() => {
   createFlatpickr()
+  isTouch.value = window.matchMedia('(pointer: coarse)').matches
   document.addEventListener('pointerdown', commitTime, true)
 })
 onBeforeUnmount(() => {
@@ -373,7 +393,7 @@ onBeforeUnmount(() => {
 
 // 這些設定只在建立時讀取，變動時重建
 watch(
-  [() => props.mode, kind, () => props.useRocYear, () => props.readonly],
+  [() => props.mode, kind, () => props.useRocYear, () => props.readonly, useNative],
   () => {
     destroyFlatpickr()
     createFlatpickr()
@@ -415,7 +435,38 @@ function focusCalendar() {
   target?.focus()
 }
 
+// ── 手機原生選擇器 ──
+const nativeTypes: Record<DateKind, string> = { date: 'date', month: 'month', datetime: 'datetime-local' }
+const nativeValue = computed(() => toNativeText(dates.value[0], kind.value) ?? '')
+
+function changeNative(event: Event) {
+  if (!(event.target instanceof HTMLInputElement)) return
+  const { value } = event.target
+  if (!value) {
+    model.value = emptyValue.value
+    return
+  }
+  // 年份還沒打完（0002）時不處理
+  if (Number.parseInt(value) < 1000) return
+  const date = fromModelText(value, kind.value)
+  if (date && isAllowed(date)) setDates([date])
+}
+
+// 有些手機選得到範圍外的日期；離開時還原，選的過程中不打斷
+function blurNative(event: FocusEvent) {
+  if (event.target instanceof HTMLInputElement) event.target.value = nativeValue.value
+  isFocused.value = false
+  blur()
+}
+
+function focusNative() {
+  isFocused.value = true
+  focus()
+}
+
 // ── 欄位事件 ──
+const isFocused = ref(false)
+
 function focus() {
   if (hasTooltip.value) tooltipVisible.value = true
   emit('focus', model.value)
@@ -445,7 +496,10 @@ function escape(event: KeyboardEvent) {
 function clear() {
   model.value = emptyValue.value
   // 清除後焦點回到欄位會打開月曆，收起來
-  nextTick(() => flatpickrInstance.value?.close())
+  nextTick(() => {
+    flatpickrInstance.value?.close()
+    if (useNative.value) inputRef.value?.blur()
+  })
 }
 </script>
 
@@ -471,8 +525,13 @@ function clear() {
         <slot />
       </TooltipBubble>
       <VTextField
-        :id="innerId"
+        :id="textId"
         v-model="text"
+        v-model:focused="isFocused"
+        :class="{ 'native-field': useNative }"
+        :inputmode="useNative ? 'none' : undefined"
+        :tabindex="useNative ? -1 : undefined"
+        :aria-hidden="useNative ? true : undefined"
         :placeholder="placeholderText"
         :variant="variant"
         :density="computedDensity"
@@ -499,13 +558,55 @@ function clear() {
             type="button"
             :aria-label="`開啟${label ?? ''}月曆`"
             :disabled="disabled || readonly"
+            :tabindex="useNative ? -1 : undefined"
+            :aria-hidden="useNative ? true : undefined"
             class="field-icon-button"
             @click="openCalendar"
           >
             <VIcon icon="mdi:calendar-month" aria-hidden="true" />
           </button>
+          <!-- 透明蓋住整個欄位；擋下 mousedown，否則 Vuetify 會把焦點移到文字欄位 -->
+          <input
+            v-if="useNative"
+            :id="innerId"
+            class="native-input"
+            :type="nativeTypes[kind]"
+            :value="nativeValue"
+            :min="toNativeText(min, kind)"
+            :max="toNativeText(max, kind)"
+            :aria-label="label"
+            :aria-required="required ? true : undefined"
+            :aria-invalid="errorMessages ? true : undefined"
+            :aria-describedby="describedBy"
+            @mousedown.stop
+            @change="changeNative"
+            @focus="focusNative"
+            @blur="blurNative"
+          />
         </template>
       </VTextField>
     </FieldControl>
   </FieldWrap>
 </template>
+
+<style scoped>
+.native-input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  opacity: 0;
+  appearance: none;
+  /* 小於 16px 時 iOS 會放大畫面 */
+  font-size: 16px;
+  cursor: pointer;
+}
+
+/* 清除按鈕要在原生欄位上面才點得到 */
+.native-field :deep(.v-field__clearable) {
+  position: relative;
+  z-index: 2;
+}
+</style>

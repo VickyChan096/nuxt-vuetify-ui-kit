@@ -5,8 +5,13 @@ export type ChangelogEntry = {
 
 export const changelog: ChangelogEntry[] = [
   {
+    date: '2026-12-29',
+    items: ['BaseDatepicker 新增 native-on-mobile：手機可改用原生日期選擇器，預設關閉'],
+  },
+  {
     date: '2026-12-28',
     items: [
+      '開放日期 Datepicker 展示頁，可調整模式、精度、民國年與可選範圍',
       '新增下拉輸入 Combobox 展示頁；BaseCombobox 新增 prepend-inner-icon',
       'BaseSelect 多選：全選項目固定在選單頂端，可用鍵盤移動到全選項目；(+n) 改為半形',
       'BaseSelect 新增 prepend-inner-icon',
