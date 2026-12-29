@@ -30,6 +30,7 @@ type DateValue = string | string[] | null
  * - enable-time：加上時間；month-plugin：只選月份（v-model 為該月 1 日）
  * - native-on-mobile：觸控裝置改用手機原生選擇器；民國年、range、multiple、有 enable 時仍用 flatpickr
  * v-model 為含時區的 ISO 字串（2026-01-10T00:00:00+08:00），傳入 2026-01-10 也可以。
+ * 觸控裝置點欄位時不跳鍵盤（鍵盤會擋住月曆），從月曆選。
  * 打字在離開欄位或按 Enter 時套用；格式不對或超出範圍會還原成原本的值。
  * 驗證由頁面負責，錯誤用 error-messages 傳入。
  */
@@ -529,7 +530,7 @@ function clear() {
         v-model="text"
         v-model:focused="isFocused"
         :class="{ 'native-field': useNative }"
-        :inputmode="useNative ? 'none' : undefined"
+        :inputmode="isTouch ? 'none' : undefined"
         :tabindex="useNative ? -1 : undefined"
         :aria-hidden="useNative ? true : undefined"
         :placeholder="placeholderText"
