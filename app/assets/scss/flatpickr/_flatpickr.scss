@@ -1,7 +1,7 @@
 @use '../preprocess' as tokens;
 
 .flatpickr-calendar.base-calendar {
-  --calendar-highlight: color-mix(in srgb, var(--color-primary) 20%, var(--color-surface));
+  --calendar-highlight: color-mix(in srgb, var(--color-primary) 10%, var(--color-surface));
   --calendar-stroke: color-mix(in srgb, var(--color-stroke-light) 60%, var(--color-surface));
 
   background: var(--color-surface);
