@@ -60,14 +60,6 @@
   gap: 0.75rem;
 }
 
-/* 標籤在上方時，按鈕下移一個標籤列高，與欄位上緣對齊（跟著 tokens） */
-.matrix-cell--label-top > .base-button {
-  margin-block-start: calc(
-    var(--text-style-component-default-regular-font-size) * var(--text-style-component-default-regular-line-height) +
-      var(--component-Common-details-padding-top)
-  );
-}
-
 .align-demo {
   display: grid;
   gap: 1rem;

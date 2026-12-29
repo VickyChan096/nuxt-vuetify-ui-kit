@@ -46,7 +46,7 @@ const storyGroups = [
   },
 ]
 const stories = storyGroups.flatMap((group) => group.stories)
-const enabledStoryIds = ['font', 'color', 'button', 'input', 'textarea', 'select', 'combobox']
+const enabledStoryIds = ['font', 'color', 'button', 'input', 'textarea', 'select', 'combobox', 'date']
 const isEnabled = (id: string) => enabledStoryIds.includes(id)
 const enabledStories = stories.filter((story) => isEnabled(story.id))
 
